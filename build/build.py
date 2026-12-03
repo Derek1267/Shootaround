@@ -7,6 +7,7 @@ MODERN_FROM = 2010
 FILE = "nba.json" if ERA == "all" else f"nba-{ERA}.json"
 """Build nba.json for Shootaround: guess pool, 365 Journeyman days, 365 Stat Line days, 365 Knecht 4 days."""
 import json, random, datetime
+RETIRED = json.load(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "retired.json"), encoding="utf-8"))
 from common import load, per_game, nickname, city
 from knecht import generate as gen_knecht
 import sys as _sys0, sys
@@ -39,7 +40,11 @@ def pos_label(s):
     return out
 def season(y): return f"{y-1}–{str(y)[2:]}"
 def span(p):
-    # always the last season on record, never "to now": players retire in the off-season (Westbrook, Lowry in 2026)
+    # active players read "to now"; players in retired.json end at their real last season
+    if p["to"] >= 2026:
+        end = RETIRED.get("nba", {}).get(p["name"])
+        if end is None: return f"{season(p['from'])} to now"
+        return end if end == season(p["from"]) else f"{season(p['from'])} to {end}"
     return season(p["from"]) if p["from"] == p["to"] else f"{season(p['from'])} to {season(p['to'])}"
 def draft_label(p):
     d = p["draft"]

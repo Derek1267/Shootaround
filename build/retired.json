@@ -1,0 +1,19 @@
+{
+  "_note": "Players whose stats run to the last season in the data but who have since retired. Value = their real last season. Everyone else who played that season is still shown as 'to now'. Sources: Wikipedia season/transaction pages and Baseball Almanac, checked Dec 3, 2026.",
+  "nba": {"Chris Paul": "2025–26", "Kyle Lowry": "2025–26", "Russell Westbrook": "2025–26"},
+  "nhl": {"Anze Kopitar": "2025–26", "Jonathan Toews": "2025–26", "John Klingberg": "2025–26", "Ryan Reaves": "2025–26", "Kevin Hayes": "2025–26",
+          "Mathew Dumba": "2025–26", "Jeff Petry": "2025–26", "Adam Henrique": "2025–26", "Trevor Lewis": "2025–26", "Ryan Johansen": "2025–26",
+          "Jack Johnson": "2025–26", "Jordan Oesterle": "2025–26", "Andrew Agozzino": "2025–26"},
+  "nfl": {"Joel Bitonio": "2025", "Nick Chubb": "2025", "Lavonte David": "2025", "Stephon Gilmore": "2025", "T.Y. Hilton": "2025", "Xavien Howard": "2025",
+          "Ryan Kelly": "2025", "Philip Rivers": "2025", "Justin Simmons": "2025", "Darius Slay": "2025", "Russell Wilson": "2025", "Jaire Alexander": "2025",
+          "Teddy Bridgewater": "2025", "Parris Campbell": "2025", "DJ Chark": "2025", "Brandon Graham": "2025", "Johnathan Hankins": "2025", "Adam Thielen": "2025",
+          "Robert Woods": "2025", "Allen Robinson": "2025", "Efe Obada": "2025", "Kareem Jackson": "2025", "Bryce Huff": "2025", "Hayden Hurst": "2025",
+          "Taylor Heinicke": "2025", "Cassius Marsh": "2025", "Anthony Walker": "2025", "Levi Wallace": "2025", "Logan Wilson": "2025",
+          "Ahkello Witherspoon": "2025", "Trent Taylor": "2025", "Boston Scott": "2025", "Jakeem Grant": "2025", "CJ Ham": "2025", "Darious Williams": "2025",
+          "Rob Havenstein": "2025", "Donovan Smith": "2025", "Andrus Peat": "2025", "Kaleb McGary": "2025", "Drew Dalman": "2025", "Bradley Bozeman": "2025"},
+  "mlb": {"Clayton Kershaw": "2025", "Michael A. Taylor": "2025", "Martin Maldonado": "2025", "Kyle Hendricks": "2025", "Andrew Heaney": "2025",
+          "Ryan Pressly": "2025", "David Robertson": "2025", "T. J. McFarland": "2025", "Jesse Chavez": "2025", "Kyle Gibson": "2025", "Nick Ahmed": "2025",
+          "Kevin Pillar": "2025", "Tucker Barnhart": "2025", "Jason Heyward": "2025", "Gio Urshela": "2025", "Chris Taylor": "2025", "Tim Anderson": "2025",
+          "Liam Hendriks": "2025", "Joe Kelly": "2025", "Erik Swanson": "2025", "David Fletcher": "2025",
+          "Justin Verlander": "2026", "Miguel Rojas": "2026", "Kirby Yates": "2026", "Mitch Garver": "2026", "Chris Martin": "2026", "Trey Mancini": "2026"}
+}

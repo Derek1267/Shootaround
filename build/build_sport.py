@@ -8,6 +8,8 @@ MODERN_FROM = 2010
 SUFFIX = "" if ERA == "all" else "-" + ERA
 """Build {sport}.json (NFL, NHL, MLB): guess pool, 365 Journeyman, 365 Stat Line, 365 Knecht 4."""
 import json, random, datetime, collections, sys
+def sport_of(cfg): return next(k for k, v in CFG.items() if v is cfg)
+RETIRED = json.load(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "retired.json"), encoding="utf-8"))
 import sports, knecht, soccer
 
 EPOCH = datetime.date(2026, 11, 22)
@@ -113,8 +115,13 @@ def schedule(pool, rng):
     return [buckets[l].pop() for l in day_levels]
 
 def season_span(cfg, p):
-    # always the last season on record, never "to now": players retire in the off-season (Westbrook, Lowry in 2026)
-    a, b = cfg["season"](p["from"]), cfg["season"](p["to"])
+    # active players read "to now"; players in retired.json end at their real last season
+    a = cfg["season"](p["from"])
+    if p["to"] >= cfg["active_to"]:
+        end = RETIRED.get(sport_of(cfg), {}).get(p["name"])
+        if end is None: return f"{a} to now"
+        return end if end == a else f"{a} to {end}"
+    b = cfg["season"](p["to"])
     return a if a == b else f"{a} to {b}"
 def draft_label(p, sport):
     d = p["draft"]
