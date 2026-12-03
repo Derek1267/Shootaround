@@ -2,13 +2,16 @@
 import random, collections
 from common import per_game, nickname
 
-STATIC = {"college", "draft", "height", "name", "team", "award"}  # facts that can't change for active players
+STATIC = {"college", "draft", "height", "name", "team", "award", "pos", "hof"}  # facts that can't change for active players
 WEIGHT = {"team": 0.0, "award": 1.0, "trophy": 1.2, "college": 1.5, "draft": 1.6, "height": 2.0,
-          "milestone": 2.2, "loyal": 2.0, "name": 3.2}
+          "milestone": 2.2, "loyal": 2.0, "name": 3.2, "pos": 0.4, "hof": 1.1, "travel": 2.3, "long": 2.0}
 HINT = {"team": "A franchise they all played for", "college": "Where they played before the NBA",
         "draft": "Draft night", "award": "End-of-season hardware", "trophy": "Trophy case",
         "milestone": "A big career number", "height": "Measure them", "loyal": "Never changed jerseys",
-        "name": "Look at the names, not the players"}
+        "name": "Look at the names, not the players", "pos": "Where they lined up", "hof": "Springfield, Massachusetts",
+        "travel": "Packed a lot of suitcases", "long": "They lasted"}
+# Grid variety: at most one group of each type, and college and draft count as one kind ("where they came from")
+KIND = {"college": "origin", "draft": "origin"}
 
 def build_catalog(P):
     cats = []
@@ -49,6 +52,14 @@ def build_catalog(P):
                         ("blk", 1500, "1,500+ career blocks"), ("x3p", 2000, "2,000+ career three-pointers")]:
         add(f"milestone:{k}", "milestone", label, [pid for pid in era if t(pid, k) >= n])
 
+    # more kinds of links, so grids aren't mostly teams, colleges and draft spots
+    add("pos:c", "pos", "Centers", [pid for pid, p in era.items() if p["pos"] == "C"])
+    add("hof", "hof", "Hall of Famers", [pid for pid, p in era.items() if p["hof"]])
+    add("trophy:allnba5", "trophy", "5 or more All-NBA selections", [pid for pid, p in era.items() if p["allnba"] >= 5])
+    add("trophy:alldef5", "trophy", "5 or more All-Defensive selections", [pid for pid, p in era.items() if p["alldef"] >= 5])
+    add("travel:7", "travel", "Played for 7 or more franchises", [pid for pid, p in era.items() if len({nickname(s["full"]) for s in p["path"]}) >= 7])
+    add("long:17", "long", "17 or more NBA seasons", [pid for pid in retired if era[pid]["seasons"] >= 17])
+    add("long:1200", "long", "1,200+ games played", [pid for pid in retired if era[pid]["tot"].get("g", 0) >= 1200])
     add("height:7", "height", "Listed at 7 feet or taller", [pid for pid, p in era.items() if p["ht"] and p["ht"] >= 84])
     add("height:6", "height", "Listed at 6 feet or shorter", [pid for pid, p in era.items() if p["ht"] and p["ht"] <= 72])
     add("loyal", "loyal", "10+ seasons, all with one team", [pid for pid in retired if len(era[pid]["path"]) == 1 and era[pid]["seasons"] >= 10])
@@ -111,8 +122,8 @@ def generate(P, fame, day_levels, days, cats=None, era=None, active_to=2026, sta
             pool -= active
         return [pid for pid in pool if use_p[pid] < cap[0]]
 
-    TYPE_W = type_w or {"team": 3.0, "college": 2.0, "award": 1.6, "name": 1.3, "draft": 1.1, "milestone": 1.1,
-              "trophy": 0.8, "height": 0.7, "loyal": 0.5}
+    TYPE_W = type_w or {"team": 1.6, "college": 0.9, "draft": 0.8, "award": 1.5, "name": 1.1, "milestone": 1.3,
+              "trophy": 1.3, "height": 0.9, "loyal": 0.6, "pos": 0.9, "hof": 1.0, "travel": 1.1, "long": 0.9}
     for d in range(days):
         lvl = day_levels[d]; U = universe[lvl]
         def make_usable(cool):
@@ -134,22 +145,24 @@ def generate(P, fame, day_levels, days, cats=None, era=None, active_to=2026, sta
             if tries_day == 25000:
                 print("stuck day", d, dict(why), flush=True)
                 cap[0] = 99; usable = make_usable(0)
-            pick, types = [], collections.Counter()
+            pick, types, kinds = [], collections.Counter(), collections.Counter()
             tlist = [t for t in TYPE_W if usable[t]]
+            kind_cap = 1 if tries_day < 25000 else 2           # last-resort escape only: allow a repeat kind
             if len(tlist) < 3:   # this level's player pool is used up: borrow from the next level
                 if len(U) < len(universe[2]): U = universe[min(lvl + 1, 2)]
                 else: U = set(era); cap[0] = max(cap[0] + 2, 14)
                 usable = make_usable(0); continue
             for _ in range(12):
                 t = rng.choices(tlist, weights=[TYPE_W[x] for x in tlist])[0]
-                if types[t] >= (2 if t == "team" else 1): continue
+                k = KIND.get(t, t)
+                if kinds[k] >= kind_cap: continue
                 opts = [c for c in usable[t] if c not in pick]
                 if not opts: continue
                 low = min(use_c[c["id"]] for c in opts)
                 c = rng.choice([c for c in opts if use_c[c["id"]] <= low + 1])
-                pick.append(c); types[t] += 1
+                pick.append(c); types[t] += 1; kinds[k] += 1
                 if len(pick) == 4: break
-            if len(pick) < 4 or len(types) < (2 if tries_day > 5000 else 3): why["pick"] += 1; continue
+            if len(pick) < 4: why["pick"] += 1; continue
             chosen, ok = [], True
             taken = set(); other = collections.Counter(); pick_ids = {id(c) for c in pick}
             for c in pick:

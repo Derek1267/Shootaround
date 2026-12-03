@@ -39,7 +39,8 @@ def pos_label(s):
     return out
 def season(y): return f"{y-1}–{str(y)[2:]}"
 def span(p):
-    return f"{season(p['from'])} to now" if p["to"] >= 2026 else f"{season(p['from'])} to {season(p['to'])}"
+    # always the last season on record, never "to now": players retire in the off-season (Westbrook, Lowry in 2026)
+    return season(p["from"]) if p["from"] == p["to"] else f"{season(p['from'])} to {season(p['to'])}"
 def draft_label(p):
     d = p["draft"]
     if not d:

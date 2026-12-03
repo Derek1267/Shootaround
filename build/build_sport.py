@@ -113,8 +113,9 @@ def schedule(pool, rng):
     return [buckets[l].pop() for l in day_levels]
 
 def season_span(cfg, p):
-    if p["to"] >= cfg["active_to"]: return f"{cfg['season'](p['from'])} to now"
-    return f"{cfg['season'](p['from'])} to {cfg['season'](p['to'])}"
+    # always the last season on record, never "to now": players retire in the off-season (Westbrook, Lowry in 2026)
+    a, b = cfg["season"](p["from"]), cfg["season"](p["to"])
+    return a if a == b else f"{a} to {b}"
 def draft_label(p, sport):
     d = p["draft"]
     if not d: return "Undrafted" if sport != "mlb" else "—"
@@ -161,12 +162,14 @@ HINT_SPECS = {
 HINT = {"team": "A franchise they all played for", "college": "Where they played before the pros", "draft": "Draft day",
         "award": "End-of-season hardware", "trophy": "Trophy case", "milestone": "A big career number", "height": "Measure them",
         "loyal": "Never changed jerseys", "name": "Look at the names, not the players", "birth": "Where they were born",
-        "pos": "What they did on the field", "hand": "Which side", "league": "Where they played", "nation": "Their passport"}
+        "pos": "What they did on the field", "hand": "Which side", "league": "Where they played", "nation": "Their passport",
+        "hof": "Enshrined", "travel": "Packed a lot of suitcases", "long": "They lasted"}
 WEIGHT = {"team": 0.0, "pos": 0.4, "birth": 0.9, "award": 1.0, "trophy": 1.2, "college": 1.5, "draft": 1.6, "height": 2.0,
-          "milestone": 2.2, "loyal": 2.0, "hand": 2.4, "name": 3.2, "league": 1.0, "nation": 0.9}
-TYPE_W = {"team": 3.0, "college": 2.0, "birth": 2.0, "award": 1.4, "name": 1.3, "draft": 1.1, "milestone": 1.2,
-          "trophy": 0.9, "height": 0.7, "loyal": 0.5, "pos": 0.8, "hand": 0.6, "league": 1.5, "nation": 1.8}
-STATIC = {"college", "draft", "height", "name", "birth", "pos", "hand", "team", "award", "nation", "league"}
+          "milestone": 2.2, "loyal": 2.0, "hand": 2.4, "name": 3.2, "league": 1.0, "nation": 0.9, "hof": 1.1, "travel": 2.3, "long": 2.0}
+TYPE_W = {"team": 1.6, "college": 0.9, "birth": 1.3, "award": 1.3, "name": 1.1, "draft": 0.8, "milestone": 1.3,
+          "trophy": 1.2, "height": 0.8, "loyal": 0.6, "pos": 1.2, "hand": 0.8, "league": 1.4, "nation": 1.5,
+          "hof": 1.0, "travel": 1.1, "long": 0.9}
+STATIC = {"college", "draft", "height", "name", "birth", "pos", "hand", "team", "award", "nation", "league", "hof"}
 
 def catalog(sport, cfg, P, era_ids, retired):
     cats = []
@@ -218,6 +221,12 @@ def catalog(sport, cfg, P, era_ids, retired):
     add("loyal", "loyal", "10+ seasons, all with one team", [pid for pid in retired if len(E[pid]["path"]) == 1 and E[pid]["seasons"] >= 10])
     add("rings2", "trophy", f"Won 2 or more {cfg['cups']}", [pid for pid in retired if E[pid]["rings"] >= 2])
     T = lambda p, *ks: sum((p["stats"] or {}).get(k) or 0 for k in ks)
+    # more kinds of links, so grids aren't mostly teams, colleges and draft spots
+    add("hof", "hof", "Hall of Famers", [pid for pid, p in E.items() if p["hof"]])
+    nt = {"nfl": 6, "nhl": 7, "mlb": 8}[sport]
+    add(f"travel:{nt}", "travel", f"Played for {nt} or more teams", [pid for pid, p in E.items() if len({s["t"] for s in p["path"]}) >= nt])
+    nl = {"nfl": 15, "nhl": 18, "mlb": 19}[sport]
+    add(f"long:{nl}", "long", f"{nl} or more seasons", [pid for pid in retired if E[pid]["seasons"] >= nl])
     if sport == "nfl":
         cols = collections.defaultdict(set)
         for pid, p in E.items():
@@ -228,6 +237,10 @@ def catalog(sport, cfg, P, era_ids, retired):
         add("draft:late", "draft", "Drafted in round 5 or later", [pid for pid, p in E.items() if p["draft"]["round"] >= 5])
         add("pos:qb", "pos", "Quarterbacks", [pid for pid, p in E.items() if p["pos"] == "Quarterback"])
         add("pos:te", "pos", "Tight ends", [pid for pid, p in E.items() if p["pos"] == "Tight end"])
+        add("pos:rb", "pos", "Running backs", [pid for pid, p in E.items() if p["pos"] == "Running back"])
+        add("pos:wr", "pos", "Wide receivers", [pid for pid, p in E.items() if p["pos"] == "Wide receiver"])
+        add("pos:lb", "pos", "Linebackers", [pid for pid, p in E.items() if p["pos"] == "Linebacker"])
+        add("pos:de", "pos", "Defensive ends", [pid for pid, p in E.items() if p["pos"] == "Defensive end"])
         add("trophy:pb10", "trophy", "10 or more Pro Bowls", [pid for pid, p in E.items() if p["honors"]["probowl"] >= 10])
         add("trophy:ap5", "trophy", "5 or more first-team All-Pro picks", [pid for pid, p in E.items() if p["honors"]["allpro"] >= 5])
         t = lambda p, k: p["tot"].get(k, 0)
@@ -248,6 +261,7 @@ def catalog(sport, cfg, P, era_ids, retired):
         add("draft:un", "draft", "Went undrafted", [pid for pid, p in E.items() if not p["draft"] and p["from"] >= 1986])
         add("draft:late", "draft", "Drafted in round 5 or later", [pid for pid, p in E.items() if p["draft"] and p["draft"]["round"] >= 5])
         add("pos:d", "pos", "Defensemen", [pid for pid, p in E.items() if p["pos"] == "Defenseman"])
+        # only one position link: with C, LW and RW too, any 16 players would always hide a fifth group
         for k, n, lab in [("g", 500, "500+ career goals"), ("p", 1000, "1,000+ career points"), ("gp", 1500, "1,500+ games played"),
                           ("pim", 2500, "2,500+ penalty minutes"), ("a", 800, "800+ career assists")]:
             add("ms:" + k, "milestone", lab, [pid for pid, p in E.items() if T(p, k) >= n])
@@ -277,6 +291,9 @@ def catalog(sport, cfg, P, era_ids, retired):
         add("hand:lhp", "hand", "Left-handed pitchers", [pid for pid, p in E.items() if p["role"] == "pit" and p["hand"].get("throws") == "L"])
         add("pos:c", "pos", "Catchers", [pid for pid, p in E.items() if p["pos"] == "Catcher"])
         add("pos:ss", "pos", "Shortstops", [pid for pid, p in E.items() if p["pos"] == "Shortstop"])
+        add("pos:1b", "pos", "First basemen", [pid for pid, p in E.items() if p["pos"] == "First base"])
+        add("pos:2b", "pos", "Second basemen", [pid for pid, p in E.items() if p["pos"] == "Second base"])
+        add("pos:3b", "pos", "Third basemen", [pid for pid, p in E.items() if p["pos"] == "Third base"])
         add("ht:tall", "height", "Listed at 6'7\" or taller", [pid for pid, p in E.items() if p["ht"] and p["ht"] >= 79])
         add("ht:short", "height", "Listed at 5'8\" or shorter", [pid for pid, p in E.items() if p["ht"] and p["ht"] <= 68])
     return cats

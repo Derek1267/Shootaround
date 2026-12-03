@@ -109,3 +109,7 @@ Every puzzle is generated from real data rather than written by hand:
 ## Releasing
 
 Run `python3 build/bump.py` before each push. It stamps a new build number into `index.html` and `version.json`; installed home-screen apps compare the two when opened and reload themselves if they are out of date.
+
+## Rebuilding Quads from a given day
+
+`python3 build/requads.py <sport> <KEEP>` (with `SHOOTAROUND_ERA=modern` for the modern set) keeps the first KEEP days exactly as published and rebuilds the rest with the current categories and variety rules (at most one team group and at most one college-or-draft group per grid). Then run `python3 build/split.py`.

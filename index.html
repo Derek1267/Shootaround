@@ -112,6 +112,12 @@ nav a .done-dot { position: absolute; top: 6px; right: 6px; width: 7px; height: 
 .prompt { margin: 0 0 14px; font-size: 15px; color: var(--muted); }
 .prompt b { color: var(--ink); }
 .title-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+.title-row .tl { display: inline-flex; align-items: center; gap: 8px; }
+.qhelp { width: 28px; height: 28px; padding: 0; border-radius: 50%; display: inline-grid; place-items: center; border: 1.5px solid color-mix(in srgb, var(--gc) 45%, transparent);
+  background: color-mix(in srgb, var(--gc) 10%, transparent); color: var(--gc); cursor: pointer; flex: none; }
+.qhelp svg { width: 18px; height: 18px; stroke-width: 2.4; }
+.qhelp:hover { background: color-mix(in srgb, var(--gc) 20%, transparent); }
+.qhelp:focus-visible { outline: 2px solid var(--gc); outline-offset: 2px; }
 .game-title { font-family: var(--display); font-weight: 800; font-size: 30px; line-height: 1; text-transform: uppercase; margin: 0; }
 .badges { display: flex; gap: 6px; }
 .badge { font: 700 11px/1 var(--body); letter-spacing: .08em; text-transform: uppercase; border-radius: 4px; padding: 4px 7px; border: 1px solid var(--line); color: var(--muted); }
@@ -877,6 +883,7 @@ const ICON = {
   users: SVG('<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c2.8.3 5 2.6 5 5.8"/>'),
   play: SVG('<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/>'),
   help: SVG('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14"/><path d="M12 17.5h.01"/>'),
+  q: SVG('<path d="M8.6 8.6a3.4 3.4 0 1 1 4.8 3.1c-.9.4-1.4 1.1-1.4 2V15"/><path d="M12 19h.01"/>'),
   stats: SVG('<path d="M4 20V14M9 20V8M14 20v-9M19 20V4"/>'),
   flame: SVG('<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-3.8 2.5-5 .3 1.6 1 2.6 2 3 0-3 .5-5.6.5-8z" fill="currentColor" stroke="none"/>'),
   calendar: SVG('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
@@ -1042,7 +1049,7 @@ const jm = {
     const clues = cluePanel(jmHints(), { ...p.h, initials: initials(p.n) }, shown);
     root.innerHTML = `<div class="layout"><div class="main">
       <section class="card">
-        <div class="title-row"><h2 class="game-title" style="color:var(--g-jm)">Journey</h2>${badge(p.lvl, st.mode === "practice")}</div>
+        <div class="title-row"><span class="tl"><h2 class="game-title" style="color:var(--g-jm)">Journey</h2><button class="qhelp" type="button" data-help aria-label="How to play Journey" title="How to play" style="--gc:var(--g-jm)">${ICON.q}</button></span>${badge(p.lvl, st.mode === "practice")}</div>
         <p class="prompt">Name the ${SPORT === "soccer" ? "soccer" : LG()} player who made these <b>${stopsOf(p).length} stops</b>, in order.${SPORT === "soccer" ? " Loan spells count as stops." : ""}</p>
         <ol class="route">${route}</ol>
       </section>
@@ -1248,7 +1255,7 @@ const k4 = {
     const pips = Array.from({ length: K4_MISTAKES }, (_, i) => `<span class="pip ${i < st.mistakes ? "used" : ""}"></span>`).join("");
     root.innerHTML = `<div class="layout k4"><div class="main">
       <section class="card" id="k-card">
-        <div class="title-row"><h2 class="game-title" style="color:var(--g-k4)">Quads</h2>${badge(puz.lvl, st.mode === "practice")}</div>
+        <div class="title-row"><span class="tl"><h2 class="game-title" style="color:var(--g-k4)">Quads</h2><button class="qhelp" type="button" data-help aria-label="How to play Quads" title="How to play" style="--gc:var(--g-k4)">${ICON.q}</button></span>${badge(puz.lvl, st.mode === "practice")}</div>
         <p class="prompt">Find <b>four groups of four</b> players who share something.</p>
         <div class="solved">${solved}</div>
         ${st.done ? "" : `<div class="grid" role="group" aria-label="Players: pick four that share a link">${tiles}</div>
@@ -1439,7 +1446,7 @@ const sl = {
     }).join("");
     root.innerHTML = `<div class="layout"><div class="main">
       <section class="card">
-        <div class="title-row"><h2 class="game-title" style="color:var(--g-sl)">Digits</h2>
+        <div class="title-row"><span class="tl"><h2 class="game-title" style="color:var(--g-sl)">Digits</h2><button class="qhelp" type="button" data-help aria-label="How to play Digits" title="How to play" style="--gc:var(--g-sl)">${ICON.q}</button></span>
           <div class="badges">${this.roleShown() && R.label ? `<span class="badge">${esc(R.label)}</span>` : ""}${st.mode === "practice" ? '<span class="badge pr">Practice</span>' : ""}${archBadge()}</div></div>
         <p class="prompt">Whose <b>${SPORT === "soccer" ? "league numbers" : "career numbers"}</b> are these?${this.roleShown() && R.label ? ` This one is a ${R.label.toLowerCase()}.` : ""}</p>
         <div class="boxline">${R.hero.map(c => `<div><b>${FMT[c.f](s[c.k])}</b><span>${c.l}</span></div>`).join("")}</div>
@@ -1545,7 +1552,7 @@ const hl = {
     }).join("");
     root.innerHTML = `<div class="layout"><div class="main">
       <section class="card" id="hl-card">
-        <div class="title-row"><h2 class="game-title" style="color:var(--g-hl)">Flip</h2>
+        <div class="title-row"><span class="tl"><h2 class="game-title" style="color:var(--g-hl)">Flip</h2><button class="qhelp" type="button" data-help aria-label="How to play Flip" title="How to play" style="--gc:var(--g-hl)">${ICON.q}</button></span>
           <div class="badges">${st.mode === "practice" ? '<span class="badge pr">Practice</span>' : ""}${archBadge()}</div></div>
         <div class="hl-top"><div class="hl-pips">${pips}</div><span class="hl-level">Question ${showIdx + 1} of ${HL_N} · ${level}</span></div>
         <h3 class="hl-stat">${esc(Q.s)}</h3>
@@ -1673,6 +1680,7 @@ const HELP = {
     <li>${ICON.skip} Skip uses up a guess and unlocks the next clue.</li>
       <li class="kbd-tip">Keyboard: type a name, use ↑ ↓ to pick from the list and Enter to guess.</li></ul></div>`,
 };
+document.addEventListener("click", e => { if (e.target.closest && e.target.closest("[data-help]")) openHelp(); });
 function openHelp() {
   const g = GAMES[current];
   const body = g ? HELP[current]() : `<h2>How it works</h2><div class="how"><ul>
@@ -1771,7 +1779,7 @@ function openCredits() {
     <li>Shootaround is a fan-made project. It is not affiliated with or endorsed by the NBA, NFL, NHL, MLB, MLS, any soccer league or club, or any player. No team logos are used.</li>
   </ul></div>`);
 }
-const BUILD = "20261128-054413";                                       // stamped by build/bump.py; version.json holds the live one
+const BUILD = "20261203-075343";                                       // stamped by build/bump.py; version.json holds the live one
 let current = "home", routedSport = null, homeStagger = false;
 let viewSeq = 0;                                          // bumps each time a page is opened, so open-animations run once
 let loadToken = 0;

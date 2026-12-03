@@ -11,7 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, "..
 CHUNK = 50
 os.makedirs(OUT, exist_ok=True)
 for f in glob.glob(os.path.join(OUT, "*.json")): os.remove(f)
-sets = [os.path.basename(p)[:-5] for p in glob.glob(os.path.join(ROOT, "*.json")) if not os.path.basename(p).startswith("hl-")]
+sets = [os.path.basename(p)[:-5] for p in glob.glob(os.path.join(ROOT, "*.json")) if not os.path.basename(p).startswith("hl-") and os.path.exists(os.path.join(ROOT, "hl-" + os.path.basename(p)))]
 dump = lambda obj, name: json.dump(obj, open(os.path.join(OUT, name), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 for s in sorted(sets):
     D = json.load(open(os.path.join(ROOT, f"{s}.json"), encoding="utf-8"))
