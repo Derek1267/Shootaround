@@ -12,7 +12,9 @@
 <meta property="og:image" content="https://derek1267.github.io/Shootaround/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#6d3fd6">
+<meta name="theme-color" content="#f4f1fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e0a18" media="(prefers-color-scheme: dark)">
+<script>try { var t = JSON.parse(localStorage.getItem("sa2:theme")); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="alternate icon" href="favicon.ico">
@@ -29,14 +31,14 @@
 /* Layout idea: one narrow column. Home is a stack of three game "tickets"; each game has one hero visual
    (route, tile grid, box-score line). Purple court-at-night palette; semantic green/amber stay separate. */
 :root {
-  --bg: #f4f1f9;
+  --bg: #f4f1fb;
   --surface: #ffffff;
-  --ink: #1c1330;
+  --ink: #1e1036;
   --muted: #6b6280;
-  --line: #ddd6ea;
-  --accent: #6d3fd6; --on-accent: #fff;
+  --line: #e6e0f5;
+  --accent: #7b3fe4; --on-accent: #fff;
   --g-jm: #7b3fe4;
-  --g-k4: #a8338f;
+  --g-k4: #c2307d;
   --g-sl: #4a45c4;
   --g-hl: #9a2fd0;
   --good: #23905a;
@@ -49,15 +51,15 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #120c1f; --surface: #1d1530; --ink: #efeaf8; --muted: #a297b8; --line: #33284b;
-    --accent: #a57cff; --on-accent: #160c2e; --g-jm: #a57cff; --g-k4: #e070c9; --g-sl: #8f8aff; --g-hl: #d49cff;
+    --bg: #0e0a18; --surface: #17112a; --ink: #f3efff; --muted: #b7aedb; --line: #2c2242;
+    --accent: #a57cff; --on-accent: #160c2e; --g-jm: #a57cff; --g-k4: #e264b4; --g-sl: #8f8aff; --g-hl: #d49cff;
     --good: #3bb877; --near: #e0ad35; --miss: #3d3156;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #120c1f; --surface: #1d1530; --ink: #efeaf8; --muted: #a297b8; --line: #33284b;
-  --accent: #a57cff; --on-accent: #160c2e; --g-jm: #a57cff; --g-k4: #e070c9; --g-sl: #8f8aff; --g-hl: #d49cff;
+  --bg: #0e0a18; --surface: #17112a; --ink: #f3efff; --muted: #b7aedb; --line: #2c2242;
+  --accent: #a57cff; --on-accent: #160c2e; --g-jm: #a57cff; --g-k4: #e264b4; --g-sl: #8f8aff; --g-hl: #d49cff;
   --good: #3bb877; --near: #e0ad35; --miss: #3d3156;
   color-scheme: dark;
 }
@@ -67,49 +69,15 @@ body { background: var(--bg); color: var(--ink); font-family: var(--body); font-
 a { color: inherit; }
 .wrap { max-width: 580px; margin: 0 auto; padding: 18px 16px 48px; display: flex; flex-direction: column; gap: 18px; }
 
-header { display: flex; flex-direction: column; gap: 12px; }
-.brand { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.wordmark { font-family: var(--display); font-weight: 800; font-size: clamp(42px, 11vw, 60px); line-height: .85; text-transform: uppercase; margin: 0; text-decoration: none; }
-.wordmark { display: inline-flex; align-items: center; gap: .22em; }
+.wordmark { font-family: var(--display); font-weight: 800; line-height: 1; text-transform: uppercase; margin: 0; text-decoration: none; display: inline-flex; align-items: center; gap: .22em; min-width: 0; }
 .wordmark b { font-weight: inherit; }
 .wordmark b span { color: var(--accent); }
 .wordmark .logo { width: .9em; height: .9em; flex: none; border-radius: .22em; }
-.meta { font-size: 14px; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
-.meta strong { color: var(--ink); font-weight: 600; }
-#meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.era { display: inline-flex; padding: 3px; gap: 2px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); flex: none; }
-.era button { border: 0; background: transparent; color: var(--muted); font: 700 12px/1 var(--body); letter-spacing: .04em; text-transform: uppercase; padding: 6px 11px; border-radius: 999px; cursor: pointer; }
-.era button.on { background: var(--accent); color: var(--on-accent); }
-.era-note { font: 700 12px/1 var(--body); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); border: 1px dashed var(--line); border-radius: 999px; padding: 9px 12px; flex: none; }
-#era-top { display: none; }
-
 .ico { width: 18px; height: 18px; flex: none; display: inline-block; vertical-align: -3px; }
-.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.topbar .wordmark { min-width: 0; white-space: nowrap; }
-.tools { flex: none; }
-.tools { display: flex; gap: 6px; }
-.iconbtn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.tools { display: flex; flex: none; }
+.iconbtn { border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
 .iconbtn:hover { border-color: var(--accent); color: var(--accent); }
-nav { display: flex; gap: 6px; }
-nav a { flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px; font: 600 13px/1 var(--body); letter-spacing: .04em; text-transform: uppercase; text-decoration: none; padding: 10px 8px; border-radius: 10px; border: 1px solid var(--line); color: var(--muted); background: var(--surface); }
-nav a[aria-current="page"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
-nav a { position: relative; }
-nav a .done-dot { position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--good); }
-@media (max-width: 560px) {
-  /* phones: the game tabs sit right under the sport tabs at the top of every page (no fixed bar that can get hidden),
-     so you can stay in one sport and hop between its games */
-  header { gap: 10px; }
-  nav { gap: 2px; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
-  nav a { flex-direction: column; gap: 4px; border: 0; background: transparent; font-size: 10px; padding: 8px 2px; border-radius: 9px; }
-  nav a .ico { width: 21px; height: 21px; }
-  nav a[aria-current="page"] { background: var(--accent); color: var(--on-accent); }
-  #sportbar .sports { padding: 3px; }
-  #sportbar .sport { padding: 6px 4px; font-size: 13px; }
-  #sportbar .sports { gap: 2px; }
-  #sportbar .sport { min-width: 0; flex: 1 1 0; }
-}
-@media (max-width: 400px) { #sportbar .sport .ico { display: none; } #sportbar .sport { font-size: 12.5px; padding: 7px 2px; } }
-
+.era-note { font: 700 12px/1 var(--body); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); border-radius: 999px; flex: none; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; position: relative; }
 .prompt { margin: 0 0 14px; font-size: 15px; color: var(--muted); }
 .prompt b { color: var(--ink); }
@@ -211,11 +179,6 @@ button:focus-visible, a:focus-visible, .tile:focus-visible { outline: 3px solid 
 
 /* Home */
 .hero-line { font-size: 18px; margin: 0; max-width: 34ch; text-wrap: balance; }
-.sports { display: flex; gap: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
-.sport { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; font: 800 15px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; padding: 8px 14px; border-radius: 9px; border: 0; color: var(--muted); text-decoration: none; }
-.sport.on { background: var(--accent); color: var(--on-accent); }
-.sport:not(.on):hover { color: var(--ink); }
-.sport small { text-transform: none; font-weight: 500; margin-left: 3px; letter-spacing: 0; }
 .tickets { display: grid; grid-template-columns: 1fr; gap: 12px; }
 .ticket { position: relative; display: flex; flex-direction: column; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px 16px 16px 24px; text-decoration: none; color: inherit; overflow: hidden; transition: border-color .15s, transform .15s; }
 .ticket:hover { border-color: var(--gc); transform: translateY(-2px); }
@@ -263,10 +226,6 @@ button:focus-visible, a:focus-visible, .tile:focus-visible { outline: 3px solid 
 .entry #skip { padding: 0 14px; }
 @media (max-width: 420px) {
   .hide-sm { display: none; }
-  .wordmark { font-size: min(34px, 9vw); }
-  .iconbtn { width: 36px; height: 36px; }
-  .tools { gap: 4px; }
-  .sport { font-size: 13px; padding: 8px 6px; gap: 4px; }
 }
 .entry input { flex: 1; min-width: 0; font: 500 17px var(--body); color: var(--ink); background: var(--surface); border: 2px solid var(--line); border-radius: 10px; padding: 11px 12px; }
 .entry input:focus { outline: none; border-color: var(--accent); }
@@ -378,7 +337,7 @@ canvas.confetti { position: fixed; inset: 0; z-index: 30; pointer-events: none; 
 @keyframes pageBack { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
 #view.snap { transition: transform .22s cubic-bezier(.2,.8,.2,1), opacity .22s; }
 /* home: game tickets deal in one after another */
-.tickets.stagger .ticket { animation: ticketIn .42s cubic-bezier(.2,.9,.3,1.15) backwards; animation-delay: calc(var(--n) * 60ms); }
+.deck.stagger .gcard, .tickets.stagger .ticket { animation: ticketIn .42s cubic-bezier(.2,.9,.3,1.15) backwards; animation-delay: calc(var(--n) * 60ms); }
 @keyframes ticketIn { from { opacity: 0; transform: translateY(16px) scale(.97); } to { opacity: 1; transform: none; } }
 /* touch screens: things press in under your finger */
 @media (hover: none) {
@@ -432,7 +391,7 @@ button.sport { background: transparent; cursor: pointer; font-family: var(--disp
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 @media (max-width: 420px) {
-  .stop-team { font-size: 24px; }
+  .stop-team { font-size: min(24px, 7vw); overflow-wrap: anywhere; }   /* long club names (Nordsjaelland) fit the smallest phones */
   .hints { grid-template-columns: 1fr; }
   .row .why { grid-column: 2 / -1; text-align: left; }
   .tile { font-size: 11px; min-height: 66px; }
@@ -443,22 +402,7 @@ button.sport { background: transparent; cursor: pointer; font-family: var(--disp
   .ticket h2 { font-size: 28px; }
   .t-cta span { display: none; }
 }
-@media (min-width: 960px) {   /* five sports + era switch no longer fit beside the logo, so stack: logo/icons, sports, games, date/era */
-  header { grid-template-columns: 1fr auto !important; grid-template-areas: "brand tools" "sports sports" "nav nav" "meta meta" !important; }
-  header #sportbar { max-width: none !important; justify-self: stretch !important; }
-  header nav { justify-content: stretch !important; }
-  header nav a { flex: 1 1 0 !important; padding: 10px 8px !important; }
-}
 @media (min-width: 960px) {
-  .wrap { max-width: 1160px; padding: 26px 32px 56px; gap: 22px; }
-  header { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "brand sports tools" "meta nav nav"; align-items: center; gap: 14px 28px; }
-  header .topbar { display: contents; }
-  header .wordmark { grid-area: brand; }
-  header .tools { grid-area: tools; }
-  header #meta { grid-area: meta; }
-  header #sportbar { grid-area: sports; max-width: 520px; justify-self: center; width: 100%; }
-  header nav { grid-area: nav; justify-content: flex-end; }
-  header nav a { flex: 0 0 auto; padding: 10px 16px; }
   .layout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(320px, 1fr); gap: 24px; align-items: start; }
   .layout.k4 { grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); }
   .side { position: sticky; top: 16px; }
@@ -480,19 +424,6 @@ button.sport { background: transparent; cursor: pointer; font-family: var(--disp
   .hero-line { max-width: none; font-size: 22px; }
 }
 #view.busy{opacity:.55;transition:opacity .15s}
-/* game pages: back to today's games / on to the next game (replaces the game tab bar) */
-header nav#nav { display: flex !important; justify-content: space-between !important; align-items: center; gap: 10px; padding: 0 !important; background: none !important; border: 0 !important; }
-header nav#nav:empty { display: none !important; }
-header nav#nav a.crumb { flex: 0 1 auto !important; display: inline-flex; align-items: center; gap: 6px; padding: 8px 2px !important; border: 0 !important; background: none !important;
-  font: 700 13px/1 var(--body) !important; letter-spacing: .04em; text-transform: uppercase; color: var(--muted) !important; text-decoration: none; flex-direction: row !important; }
-header nav#nav a.crumb:hover { color: var(--accent) !important; }
-header nav#nav a.crumb .ico { width: 16px !important; height: 16px !important; }
-header nav#nav a.crumb.next .ico { transform: rotate(180deg); }
-@media (min-width: 960px) { header { grid-template-areas: "brand tools" "sports sports" "meta meta" "nav nav" !important; } }
-/* the wordmark shrinks with the screen so it never runs under the four icons */
-@media (max-width: 959px) { .topbar .wordmark { font-size: clamp(22px, calc((100vw - 226px) / 6.1), 60px) !important; } }
-@media (max-width: 380px) { .topbar .iconbtn { width: 32px; height: 32px; } .topbar .tools { gap: 3px; } .topbar .iconbtn .ico { width: 16px; height: 16px; }
-  .topbar .wordmark { font-size: clamp(20px, calc((100vw - 185px) / 6.1), 40px) !important; } }
 /* Quads is always a 4x4 grid. Names never break mid-word; fitTiles() shrinks a long name until it fits its tile. */
 #k-card .tile { overflow-wrap: normal; word-break: keep-all; hyphens: manual; }
 #k-card .tile .tn { display: block; max-width: 100%; }
@@ -518,6 +449,162 @@ header nav#nav a.crumb.next .ico { transform: rotate(180deg); }
 .cmp td { padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .cmp td span { display: block; font-size: 12px; color: var(--muted); }
 .kbd-tip { color: var(--muted); }
+
+/* =====================================================================
+   v3 look (Dec 2026): card deck + daily board, island tab bar on phones,
+   game rail on wide screens, light/dark with a header switch.
+   Every page shares one container, so left edges line up everywhere.
+   ===================================================================== */
+:root { --chip-ink: #4f4670; --chip: #e6e0f5; --chip-on: #ffffff; --chip-on-ink: #1e1036; --gold: #f5b400; --gold-ink: #1e1036;
+  --f-jm: #7b3fe4; --f-k4: #c2307d; --f-sl: #4a45c4; --f-hl: #9a2fd0; --shadow: 0 1px 0 var(--line), 0 6px 18px rgba(30,16,54,.06); }
+:root[data-theme="dark"] { --chip-ink: #b7aedb; --chip: #241b38; --chip-on: #f3efff; --chip-on-ink: #1e1036; --shadow: 0 0 0 1px var(--line); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --chip-ink: #b7aedb; --chip: #241b38; --chip-on: #f3efff; --chip-on-ink: #1e1036; --shadow: 0 0 0 1px var(--line); } }
+
+.wrap { max-width: 1240px; padding: 18px 16px 48px; gap: 16px; }
+@media (min-width: 960px) { .wrap { padding: 24px 32px 56px; gap: 22px; } }
+@media (max-width: 1199px) { .wrap { padding-bottom: calc(112px + env(safe-area-inset-bottom)); } }
+
+/* header: logo | sports | tools, then date + era on its own row */
+header.top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "brand sports tools" "meta meta meta"; align-items: center; gap: 12px 24px; }
+header.top .wordmark { grid-area: brand; font-size: 34px; line-height: 1; white-space: nowrap; }
+header.top #sportbar { grid-area: sports; justify-self: center; width: min(600px, 100%); }
+header.top .tools { grid-area: tools; display: flex; gap: 8px; }
+header.top #meta { grid-area: meta; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; font-size: 14px; color: var(--muted); }
+#meta strong { color: var(--ink); font-weight: 600; }
+.iconbtn { width: 44px; height: 44px; }
+@media (max-width: 959px) {
+  header.top { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand tools" "sports sports" "meta meta"; gap: 10px 12px; }
+  header.top #sportbar { justify-self: stretch; width: auto; }
+  header.top .wordmark { font-size: clamp(22px, calc((100vw - 236px) / 6.1), 40px); }
+  header.top .tools { gap: 6px; }
+  .iconbtn { width: 40px; height: 40px; }
+}
+@media (max-width: 380px) { .iconbtn { width: 36px; height: 36px; } header.top .tools { gap: 4px; } header.top .wordmark { font-size: clamp(20px, calc((100vw - 200px) / 6.1), 32px); } }
+
+/* segmented controls: sports and era share one style */
+.sports, .era { display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: var(--chip); border: 0; }
+.sport { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 999px; border: 0;
+  font: 800 15px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--chip-ink); text-decoration: none; background: transparent; white-space: nowrap; }
+.sport.on { background: var(--chip-on); color: var(--chip-on-ink); box-shadow: 0 1px 3px rgba(30,16,54,.18); }
+.sport:not(.on):hover { color: var(--ink); }
+.era { flex: none; }
+.era button { height: 28px; padding: 0 12px; border-radius: 999px; border: 0; background: transparent; color: var(--chip-ink); font: 700 12px/1 var(--body); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+.era button.on { background: var(--chip-on); color: var(--chip-on-ink); box-shadow: 0 1px 3px rgba(30,16,54,.18); }
+.era-note { height: 36px; display: inline-flex; align-items: center; padding: 0 12px; border: 0; background: var(--chip); color: var(--chip-ink); }
+@media (max-width: 560px) { .sport { padding: 0 4px; font-size: 13px; gap: 4px; } }
+@media (max-width: 400px) { .sport .ico { display: none; } }
+
+/* page body: optional game rail on wide screens */
+.gamewrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
+#rail { display: none; }
+@media (min-width: 1200px) {
+  body.on-game .gamewrap { grid-template-columns: 240px minmax(0, 1fr); }
+  body.on-game #rail { display: flex; flex-direction: column; gap: 6px; position: sticky; top: 16px; }
+}
+.rail-head { font: 700 12px/1 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); padding: 4px 14px 8px; }
+
+/* one row style for "today's games" lists (home panel and rail) */
+.glist { display: flex; flex-direction: column; gap: 6px; }
+.grow { display: flex; align-items: center; gap: 12px; height: 60px; padding: 0 12px; border-radius: 14px; text-decoration: none; color: inherit; border: 2px solid transparent; }
+.grow:hover { background: var(--bg); }
+.grow[aria-current="page"] { background: var(--surface); border-color: var(--gc); }
+.grow .ring { flex: none; }
+.grow b { display: block; font: 800 20px/1 var(--display); text-transform: uppercase; color: var(--gc); }
+.grow small { display: block; font-size: 13px; color: var(--muted); white-space: nowrap; margin-top: 3px; }
+.grow.home b { color: var(--ink); }
+.grow.home .hi { width: 40px; height: 40px; border-radius: 20px; display: grid; place-items: center; background: var(--chip); color: var(--ink); flex: none; }
+.ring { display: block; }
+.ring .trk { stroke: var(--chip); }
+
+/* home: deck of game cards beside the daily board */
+.homepage { display: flex; flex-direction: column; gap: 18px; }
+.home-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.home-head h1 { margin: 0; font: 800 44px/1 var(--display); text-transform: uppercase; }
+.home-head .countdown { margin: 0; }
+.deck-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: stretch; }
+.deck { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 16px; }
+@media (max-width: 1199px) { .deck { grid-template-columns: repeat(2, minmax(0, 1fr)); } .gcard .gc-art, .gcard p { display: none; } .gcard h2 { margin-top: auto; } }
+.gcard { position: relative; display: flex; flex-direction: column; gap: 8px; min-height: 0; padding: 18px; border-radius: 22px; background: var(--gf); color: #fff; text-decoration: none; box-shadow: 0 12px 26px rgba(30,16,54,.16); transition: transform .15s; }
+.gcard:hover { transform: translateY(-3px); }
+.gc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.gc-ico { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: rgba(255,255,255,.18); }
+.gc-ico .ico { width: 20px; height: 20px; }
+.gc-status { height: 28px; padding: 0 10px; border-radius: 14px; background: rgba(20,8,40,.28); display: inline-flex; align-items: center; gap: 4px; font: 700 12px/1 var(--body); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+.gc-status .ico { width: 13px; height: 13px; }
+.gcard h2 { margin: auto 0 0; font: 800 46px/.9 var(--display); text-transform: uppercase; }
+.gcard p { margin: 0; font-size: 15px; line-height: 1.35; height: 4.05em; opacity: .92; }   /* three lines reserved on every card, so the names line up */
+.gc-cta { height: 44px; border-radius: 12px; background: #fff; color: var(--gf); display: flex; align-items: center; justify-content: center; gap: 6px; font: 800 18px/1 var(--display); letter-spacing: .05em; text-transform: uppercase; margin-top: 6px; }
+.gc-cta .ico { width: 16px; height: 16px; }
+.board { display: flex; flex-direction: column; gap: 16px; }
+.panel { background: var(--surface); border-radius: 20px; padding: 16px; box-shadow: var(--shadow); }
+.prog { display: flex; align-items: center; gap: 14px; }
+.prog b { display: block; font: 800 30px/1 var(--display); text-transform: uppercase; }
+.prog span { display: block; font-size: 14px; color: var(--muted); margin-top: 4px; }
+.prog .ring { flex: none; }
+.panel .glist { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.week-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.week-head b { font-size: 15px; }
+.week-head span { font-size: 13px; color: var(--muted); }
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 10px; }
+.week div { display: flex; flex-direction: column; align-items: center; gap: 5px; font: 600 12px/1 var(--body); color: var(--muted); }
+.week i { width: 28px; height: 28px; border-radius: 14px; border: 2px solid var(--line); box-sizing: border-box; }
+.week i.full { background: var(--gold); border-color: var(--gold); }
+.week i.part { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 25%, transparent); }
+.week .today { color: var(--ink); }
+.others { margin: 0; font-size: 14px; color: var(--muted); }
+.others a { color: var(--ink); font-weight: 600; }
+@media (max-width: 959px) {
+  /* phones and tablets: progress first, then the four cards two by two, so the whole day fits one screen */
+  .homepage { gap: 12px; }
+  .home-head { display: none; }
+  .deck-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .board { order: -1; gap: 12px; }
+  .board .glist { display: none; }
+  .board { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .panel.today { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px 14px; padding: 14px; }
+  .panel.today .prog { display: contents; }
+  .panel.today .week-wrap { grid-column: 1 / -1; }
+  .deck { gap: 10px; }
+  .gcard { padding: 14px; border-radius: 18px; gap: 6px; min-height: 150px; }
+  .gcard h2 { font-size: 32px; }
+  .gcard p { display: none; }
+  .gc-cta { height: 36px; font-size: 15px; }
+  .prog b { font-size: 24px; }
+}
+@media (max-width: 959px) { .panel.today .week { margin-top: 6px; } .panel.today .week i { width: 24px; height: 24px; } }
+.gc-art { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; opacity: .16; }
+.gc-art .ico { width: 96px; height: 96px; stroke-width: 1.6; }
+.gcard h2 { margin-top: 0; }
+.gc-streak { display: inline-flex; align-items: center; gap: 5px; font: 600 13px/1 var(--body); opacity: .9; }
+.gc-streak .ico { width: 14px; height: 14px; }
+.panel.today .week-wrap { display: block; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.others .nw { white-space: nowrap; }
+@media (max-width: 340px) { .homepage, .deck-layout, .board { gap: 8px; } .deck { gap: 8px; } .panel.today { padding: 10px 12px; } .panel.today .week-wrap { display: none; } .gcard { min-height: 118px; padding: 12px; } .gcard h2 { font-size: 28px; } .prog b { font-size: 22px; } }   /* smallest phones: today still fits one screen */
+@media (max-width: 959px) {
+  .gc-art, .gc-streak { display: none; }
+  .gcard h2 { margin-top: auto; }
+  .panel.today .week-wrap { margin-top: 0; padding-top: 0; border-top: 0; }
+  .panel.today .week-head { display: none; }
+}
+
+
+/* phones and narrow windows: a floating island tab bar, like Instagram */
+#tabbar { position: fixed; z-index: 15; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom)); width: min(460px, calc(100% - 24px));
+  height: 66px; padding: 6px; box-sizing: border-box; border-radius: 33px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+  border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(20,8,50,.22); }
+#tabbar a { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 27px; text-decoration: none; color: var(--muted); font: 700 11px/1 var(--body); letter-spacing: .02em; }
+#tabbar a .ico { width: 22px; height: 22px; }
+#tabbar a[aria-current="page"] { background: var(--gc); color: #fff; }
+#tabbar a .td { position: absolute; top: 7px; right: calc(50% - 19px); width: 8px; height: 8px; border-radius: 4px; background: var(--good); box-shadow: 0 0 0 2px var(--surface); }
+#tabbar a[aria-current="page"] .td { box-shadow: 0 0 0 2px var(--gc); }
+@media (min-width: 1200px) { #tabbar { display: none; } }
+
+/* Quads: which colour is easy and which is hard */
+.mistakes { flex-wrap: wrap; }
+.k-legend { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.k-legend i { width: 18px; height: 18px; border-radius: 5px; display: inline-grid; place-items: center; font: 400 11px/1 var(--body); font-style: normal; color: #170f24; }
+.k-legend i .shape { font-size: 10px; }
 </style>
 </head>
 <body>
@@ -528,28 +615,28 @@ header nav#nav a.crumb.next .ico { transform: rotate(180deg); }
   document.write('<div id="splash" aria-hidden="true"><svg class="sp-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#1e1036"/><path d="M45.5 14.5 C 35 7.5, 15.5 11.5, 18.5 22.5 C 21 31, 45 29.5, 46.5 40.5 C 48 51.5, 28 55.5, 18 49" fill="none" stroke="#7b3fe4" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="0.1 5.6"/><g transform="translate(46 14.5) scale(.95)"><circle r="7.2" fill="#f5b400"/><path d="M-7.2 0 h14.4 M0 -7.2 v14.4 M-4.6 -5 q4 5 0 10 M4.6 -5 q-4 5 0 10" fill="none" stroke="#1e1036" stroke-width="1.15" stroke-linecap="round"/></g><g transform="translate(15.5 18) rotate(-35) scale(.82)"><ellipse rx="7.4" ry="4.6" fill="#f5b400"/><path d="M-3.2 0 h6.4 M-1.6 -1.4 v2.8 M0 -1.4 v2.8 M1.6 -1.4 v2.8" stroke="#1e1036" stroke-width="1.05" stroke-linecap="round"/></g><g transform="translate(32.3 28.1) scale(.78)"><circle r="7" fill="#f5b400"/><path d="M0 -2.6 L2.47 -0.8 L1.53 2.1 L-1.53 2.1 L-2.47 -0.8 Z" fill="#1e1036"/><path d="M0 -2.6 V-6.9 M2.47 -0.8 L6.6 -2.1 M1.53 2.1 L4.1 5.6 M-1.53 2.1 L-4.1 5.6 M-2.47 -0.8 L-6.6 -2.1" stroke="#1e1036" stroke-width=".9"/></g><g transform="translate(47 40) scale(.85)"><path d="M-7 -1.5 v3 a7 2.6 0 0 0 14 0 v-3" fill="#f5b400"/><ellipse cy="-1.5" rx="7" ry="2.6" fill="#f5b400" stroke="#1e1036" stroke-width=".9"/></g><g transform="translate(17 49) scale(.9)"><circle r="6.8" fill="#f5b400"/><path d="M-3.8 -5.4 q2.8 5.4 0 10.8 M3.8 -5.4 q-2.8 5.4 0 10.8" fill="none" stroke="#1e1036" stroke-width="1.2" stroke-dasharray="1.3 1.3"/></g></svg><b>Shootaround</b></div>'); } catch (e) {} })();
 </script>
 <div class="wrap">
-  <header>
-    <div class="topbar">
-      <a class="wordmark" href="#" id="home-link" aria-label="Shootaround home"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1e1036"/><path d="M45.5 14.5 C 35 7.5, 15.5 11.5, 18.5 22.5 C 21 31, 45 29.5, 46.5 40.5 C 48 51.5, 28 55.5, 18 49" fill="none" stroke="#7b3fe4" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="0.1 5.6"/><g transform="translate(46 14.5) scale(.95)"><circle r="7.2" fill="#f5b400"/><path d="M-7.2 0 h14.4 M0 -7.2 v14.4 M-4.6 -5 q4 5 0 10 M4.6 -5 q-4 5 0 10" fill="none" stroke="#1e1036" stroke-width="1.15" stroke-linecap="round"/></g><g transform="translate(15.5 18) rotate(-35) scale(.82)"><ellipse rx="7.4" ry="4.6" fill="#f5b400"/><path d="M-3.2 0 h6.4 M-1.6 -1.4 v2.8 M0 -1.4 v2.8 M1.6 -1.4 v2.8" stroke="#1e1036" stroke-width="1.05" stroke-linecap="round"/></g><g transform="translate(32.3 28.1) scale(.78)"><circle r="7" fill="#f5b400"/><path d="M0 -2.6 L2.47 -0.8 L1.53 2.1 L-1.53 2.1 L-2.47 -0.8 Z" fill="#1e1036"/><path d="M0 -2.6 V-6.9 M2.47 -0.8 L6.6 -2.1 M1.53 2.1 L4.1 5.6 M-1.53 2.1 L-4.1 5.6 M-2.47 -0.8 L-6.6 -2.1" stroke="#1e1036" stroke-width=".9"/></g><g transform="translate(47 40) scale(.85)"><path d="M-7 -1.5 v3 a7 2.6 0 0 0 14 0 v-3" fill="#f5b400"/><ellipse cy="-1.5" rx="7" ry="2.6" fill="#f5b400" stroke="#1e1036" stroke-width=".9"/></g><g transform="translate(17 49) scale(.9)"><circle r="6.8" fill="#f5b400"/><path d="M-3.8 -5.4 q2.8 5.4 0 10.8 M3.8 -5.4 q-2.8 5.4 0 10.8" fill="none" stroke="#1e1036" stroke-width="1.2" stroke-dasharray="1.3 1.3"/></g></svg><b>Shoot<span>around</span></b></a>
-      <div class="tools">
-        <span id="era-top"></span>
-        <button class="iconbtn" type="button" id="btn-stats" aria-label="Your stats" title="Your stats"></button>
-        <button class="iconbtn" type="button" id="btn-settings" aria-label="Settings" title="Settings"></button>
-        <button class="iconbtn" type="button" id="btn-help" aria-label="How to play" title="How to play"></button>
-        <a class="iconbtn" id="btn-home" href="#" aria-label="Today's games" title="Today's games"></a>
-      </div>
-    </div>
-    <div class="meta" id="meta" style="text-align:left"></div>
+  <header class="top">
+    <a class="wordmark" href="#" id="home-link" aria-label="Shootaround home"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1e1036"/><path d="M45.5 14.5 C 35 7.5, 15.5 11.5, 18.5 22.5 C 21 31, 45 29.5, 46.5 40.5 C 48 51.5, 28 55.5, 18 49" fill="none" stroke="#7b3fe4" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="0.1 5.6"/><g transform="translate(46 14.5) scale(.95)"><circle r="7.2" fill="#f5b400"/><path d="M-7.2 0 h14.4 M0 -7.2 v14.4 M-4.6 -5 q4 5 0 10 M4.6 -5 q-4 5 0 10" fill="none" stroke="#1e1036" stroke-width="1.15" stroke-linecap="round"/></g><g transform="translate(15.5 18) rotate(-35) scale(.82)"><ellipse rx="7.4" ry="4.6" fill="#f5b400"/><path d="M-3.2 0 h6.4 M-1.6 -1.4 v2.8 M0 -1.4 v2.8 M1.6 -1.4 v2.8" stroke="#1e1036" stroke-width="1.05" stroke-linecap="round"/></g><g transform="translate(32.3 28.1) scale(.78)"><circle r="7" fill="#f5b400"/><path d="M0 -2.6 L2.47 -0.8 L1.53 2.1 L-1.53 2.1 L-2.47 -0.8 Z" fill="#1e1036"/><path d="M0 -2.6 V-6.9 M2.47 -0.8 L6.6 -2.1 M1.53 2.1 L4.1 5.6 M-1.53 2.1 L-4.1 5.6 M-2.47 -0.8 L-6.6 -2.1" stroke="#1e1036" stroke-width=".9"/></g><g transform="translate(47 40) scale(.85)"><path d="M-7 -1.5 v3 a7 2.6 0 0 0 14 0 v-3" fill="#f5b400"/><ellipse cy="-1.5" rx="7" ry="2.6" fill="#f5b400" stroke="#1e1036" stroke-width=".9"/></g><g transform="translate(17 49) scale(.9)"><circle r="6.8" fill="#f5b400"/><path d="M-3.8 -5.4 q2.8 5.4 0 10.8 M3.8 -5.4 q-2.8 5.4 0 10.8" fill="none" stroke="#1e1036" stroke-width="1.2" stroke-dasharray="1.3 1.3"/></g></svg><b>Shoot<span>around</span></b></a>
     <div id="sportbar"></div>
-    <nav id="nav" aria-label="Games"></nav>
+    <div class="tools">
+      <button class="iconbtn" type="button" id="btn-theme" aria-label="Switch to dark mode" title="Dark mode"></button>
+      <button class="iconbtn" type="button" id="btn-stats" aria-label="Your stats" title="Your stats"></button>
+      <button class="iconbtn" type="button" id="btn-settings" aria-label="Settings" title="Settings"></button>
+      <button class="iconbtn" type="button" id="btn-help" aria-label="How to play" title="How to play"></button>
+    </div>
+    <div id="meta"></div>
   </header>
+  <div class="gamewrap">
+  <nav id="rail" aria-label="Today's games"></nav>
   <main class="view" id="view"><p class="loading">Loading today's puzzles…</p></main>
+  </div>
   <footer class="legal">
     <span id="foot"></span>
     <span>Fan-made and just for fun. Not affiliated with or endorsed by the NBA, NFL, NHL, MLB, any soccer league, or their teams or players.</span>
     <button class="textlink" type="button" id="btn-credits">Credits &amp; data sources</button>
   </footer>
 </div>
+<nav id="tabbar" aria-label="Games"></nav>
 <div id="modal-root"></div>
 
 <script>
@@ -868,6 +955,8 @@ function attachAutocomplete(input, list, getNames, onPick) {
 
 const SVG = (d, extra = "") => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${d}</svg>`;
 const ICON = {
+  sun: SVG('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
+  moon: SVG('<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>'),
   home: SVG('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'),
   route: SVG('<circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="18" r="2.2"/><circle cx="12" cy="12" r="2.2"/><path d="M6.6 7.6l3.8 2.8M13.6 13.4l3.8 3"/>'),
   grid: SVG('<rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/>'),
@@ -1261,7 +1350,8 @@ const k4 = {
         <p class="prompt">Find <b>four groups of four</b> players who share something.</p>
         <div class="solved">${solved}</div>
         ${st.done ? "" : `<div class="grid" role="group" aria-label="Players: pick four that share a link">${tiles}</div>
-          <div class="mistakes">Mistakes left <span class="pips" role="img" aria-label="${K4_MISTAKES - st.mistakes} mistakes left">${pips}</span></div>
+          <div class="mistakes">Mistakes left <span class="pips" role="img" aria-label="${K4_MISTAKES - st.mistakes} mistakes left">${pips}</span>
+            <span class="k-legend" role="img" aria-label="Group colours from easiest to hardest: yellow, green, blue, purple">Easiest ${[0, 1, 2, 3].map(t => `<i style="background:var(--t${t})"><span class="shape">${SHAPES[t]}</span></i>`).join("")} Hardest</span></div>
           <div class="row-actions">
             <button class="ghost" type="button" id="k-shuffle" aria-label="Shuffle">${ICON.shuffle}<span class="hide-sm">Shuffle</span></button>
             <button class="ghost" type="button" id="k-clear" aria-label="Deselect all" ${st.selected.length ? "" : "disabled"}>${ICON.x}<span class="hide-sm">Deselect</span></button>
@@ -1620,27 +1710,73 @@ function sportTabs() {
   return `<div class="sports" role="group" aria-label="Sport">${Object.entries(SPORTS).map(([k, s]) =>
     `<a class="sport ${k === SPORT ? "on" : ""}" href="#${k}${current === "home" ? "" : "-" + current}" ${k === SPORT ? 'aria-current="true"' : ""}>${ICON[k]}${s.label}</a>`).join("")}</div>`;
 }
+/* progress of one game today, 0..1, for the rings */
+function gameProgress(g) {
+  const s = store.get(dayKey(GAMES[g].obj.store), null);
+  if (!s) return 0;
+  if (s.done) return 1;
+  if (g === "quads") return Math.min(.9, .1 + (s.solved || []).length * .22);
+  if (g === "flip") return Math.min(.9, .1 + (s.picks || []).length * .18);
+  return Math.min(.9, .15 + (s.guesses || []).length * .14);
+}
+function ringSVG(pct, color, size, w) {
+  const r = (size - w) / 2, c = 2 * Math.PI * r;
+  return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle class="trk" cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke-width="${w}"/>${pct > 0 ? `<circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${(c * pct).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/>` : ""}</svg>`;
+}
+const CARD_FILL = { journey: "var(--f-jm)", quads: "var(--f-k4)", digits: "var(--f-sl)", flip: "var(--f-hl)" };
+function statusLine(g) {
+  const s = gameStatus(g);
+  return s.kind === "todo" ? `${LEVELS[todayLevel(g)]} · not started` : s.text;
+}
+/* the same "today's games" list on the home panel and the game rail */
+function gameList(withHome) {
+  const rows = GAME_ORDER.map(g => `<a class="grow" href="#${SPORT}-${g}" style="--gc:${GAMES[g].color}" ${current === g ? 'aria-current="page"' : ""}>${ringSVG(gameProgress(g), GAMES[g].color, 40, 5)}<span><b>${GAMES[g].title}</b><small>${statusLine(g)}</small></span></a>`).join("");
+  return `<div class="glist">${withHome ? `<a class="grow home" href="#${SPORT}"><span class="hi">${ICON.home}</span><span><b>Today's deck</b><small>${LG()} · Day ${day.index + 1}</small></span></a>` : ""}${rows}</div>`;
+}
+function weekStrip() {
+  const a = allFour(), s = store.get(allFourKey(), { streak: 0, last: null });
+  const cells = [];
+  for (let k = 6; k >= 0; k--) {
+    const i = day.index - k, d = new Date(EPOCH + i * 86400000);
+    const full = s.last !== null && i <= s.last && i > s.last - s.streak;
+    const cls = full ? "full" : (k === 0 && a.count ? "part" : "");
+    cells.push(`<div class="${k === 0 ? "today" : ""}"><i class="${cls}"></i>${"SMTWTFS"[d.getUTCDay()]}</div>`);
+  }
+  return `<div class="week" role="img" aria-label="All four games done on ${cells.filter(c => c.includes('"full"')).length} of the last 7 days">${cells.join("")}</div>`;
+}
 function renderHome(root) {
-  const done = GAME_ORDER.filter(g => ["won", "lost"].includes(gameStatus(g).kind)).length;
-  const tickets = GAME_ORDER.map((g, n) => {
+  const a = allFour();
+  const cards = GAME_ORDER.map((g, n) => {
     const s = gameStatus(g), G = GAMES[g], streak = getStatsFor(ek(SPORT), G.obj.store).streak;
     const cta = s.kind === "todo" ? "Play" : s.kind === "live" ? "Continue" : "See result";
-    return `<a class="ticket" href="#${SPORT}-${g}" style="--gc:${G.color};--n:${n}"><span class="stripe" aria-hidden="true"></span>
-      <div class="t-top"><span class="gi">${ICON[GAME_ICON[g]]}</span>${s.kind === "todo" ? "" : `<span class="status ${s.kind}">${s.kind === "won" ? ICON.check : ""}${s.text}</span>`}</div>
-      <div class="t-body"><h2>${G.title}</h2><p>${G.blurb}</p></div>
-      <div class="t-foot">${streak ? `<span class="streak" title="Current streak">${ICON.flame}${streak} day streak</span>` : `<span class="streak none">No streak yet</span>`}<span class="t-cta"><span>${cta}</span>${ICON.play}</span></div></a>`;
+    const chip = s.kind === "todo" ? LEVELS[todayLevel(g)] : s.kind === "won" ? `${ICON.check}${s.text}` : s.text;
+    return `<a class="gcard" href="#${SPORT}-${g}" style="--gf:${CARD_FILL[g]};--n:${n}">
+      <div class="gc-top"><span class="gc-ico">${ICON[GAME_ICON[g]]}</span><span class="gc-status">${chip}</span></div>
+      <span class="gc-art" aria-hidden="true">${ICON[GAME_ICON[g]]}</span>
+      <h2>${G.title}</h2><p>${G.blurb}</p>
+      <span class="gc-streak">${ICON.flame}${streak ? `${streak}-day streak` : "No streak yet"}</span>
+      <span class="gc-cta">${cta}</span></a>`;
   }).join("");
   const others = Object.keys(SPORTS).filter(k => k !== SPORT).map(k => {
     const n = GAME_ORDER.filter(g => store.get(`sa2:${ek(k)}:${GAMES[g].obj.store}:day:${day.key}`, { done: false }).done).length;
-    return `<a href="#${k}">${SPORTS[k].label}</a> ${n}/${GAME_ORDER.length}`;
+    return `<span class="nw"><a href="#${k}">${SPORTS[k].label}</a> ${n}/${GAME_ORDER.length}</span>`;
   }).join(" · ");
-  root.innerHTML = `
-    <p class="hero-line">Four quick ${SPORT === "soccer" ? "soccer" : LG()} games. New puzzles every day at midnight.</p>
-    ${(() => { const a = allFour(); return `<div class="allfour ${a.doneToday ? "on" : ""}" role="status">${a.doneToday ? ICON.check + "<b>All four done today</b>" : `<b>${a.count} of 4</b> done today`}${a.streak ? `<span>All-four streak: ${a.streak} day${a.streak === 1 ? "" : "s"}${a.best > a.streak ? ` · best ${a.best}` : ""}</span>` : a.best ? `<span>Best all-four streak: ${a.best}</span>` : `<span>Finish all four for an all-four streak</span>`}</div>`; })()}
-    <div class="tickets ${homeStagger ? "stagger" : ""}">${tickets}</div>
-    <p class="foot-note">${done} of ${GAME_ORDER.length} ${LG()} games finished today. Other sports: ${others}. <span class="countdown"></span></p>`;
+  const sub = a.doneToday ? (a.streak > 1 ? `All four done · ${a.streak}-day streak` : "All four done today") : a.streak ? `Finish all four to make it ${a.streak + 1} days` : "Finish all four to start a streak";
+  root.innerHTML = `<div class="homepage">
+    <div class="home-head"><h1>Today's deck</h1><p class="countdown"></p></div>
+    <div class="deck-layout">
+      <div class="deck ${homeStagger ? "stagger" : ""}">${cards}</div>
+      <aside class="board">
+        <section class="panel today" aria-label="Today's progress">
+          <div class="prog">${ringSVG(a.count / 4, "var(--gold)", 72, 8)}<div><b>${a.count} of 4 done</b><span>${sub}</span></div></div>
+          ${gameList(false)}
+          <div class="week-wrap"><div class="week-head"><b>This week</b><span>${a.best ? `Best streak: ${a.best} day${a.best === 1 ? "" : "s"}` : "All four, every day"}</span></div>${weekStrip()}</div>
+        </section>
+      </aside>
+    </div>
+    <p class="others">Other sports today: ${others}</p>
+  </div>`;
 }
-
 
 function getStatsFor(sport, g) {
   const st = store.get(`sa2:${sport}:${g}:stats`, { played: 0, wins: 0, streak: 0, best: 0, lastWin: null });
@@ -1688,6 +1824,7 @@ function openHelp() {
   const body = g ? HELP[current]() : `<h2>How it works</h2><div class="how"><ul>
       <li>Every day there are four new puzzles for each sport: ${ICON.route} Journey, ${ICON.grid} Quads, ${ICON.bars} Digits and ${ICON.updown} Flip.</li>
       <li>Switch sports with the tabs at the top. Each sport and game keeps its own streak.</li>
+      <li>Hop between games with the bar at the bottom (on a computer, the list beside the game), or swipe left and right on a phone. The moon button switches to dark mode.</li>
       <li>After a game, copy your result or share it as an image, and paste a friend's result into <b>Compare</b> to see how you stack up. Finish all four games in a day to build an all-four streak.</li>
       <li><b>Modern</b> or <b>All-time</b>: Modern uses players from the 2010s and 2020s; All-time goes back to 1980. Each has its own daily puzzles and streaks.</li>
       <li>Each game has one practice round for warming up: a medium puzzle, separate from the daily ones. You can redo it as often as you like, and it doesn't touch your stats.</li>
@@ -1760,11 +1897,18 @@ function openArchive(gameId, obj) {
 }
 function openSettings() {
   const cb = document.documentElement.classList.contains("cb");
+  const pref = store.get("sa2:theme", "system");
   openSheet("Settings", `<h2>${ICON.gear} Settings</h2>
+    <div class="toggle"><div><b>Appearance</b><span>Light, dark, or match your device.</span></div>
+      <span class="era" role="group" aria-label="Appearance">${["system", "light", "dark"].map(t => `<button type="button" data-theme-pick="${t}" class="${pref === t ? "on" : ""}" aria-pressed="${pref === t}">${t === "system" ? "Auto" : t[0].toUpperCase() + t.slice(1)}</button>`).join("")}</span></div>
     <label class="toggle"><div><b>Colour-blind friendly colours</b><span>Uses a high-contrast palette and adds shapes (● ▲ ■ ◆) to Quads groups.</span></div>
       <span class="switch"><input type="checkbox" id="opt-cb" ${cb ? "checked" : ""}><i></i></span></label>
     ${reduced() ? `<p class="panel-note" style="margin-top:12px"><b>Animations are off</b> because Reduce Motion is turned on for this device (on iPhone: Settings › Accessibility › Motion).</p>` : ""}
     <p class="panel-note" style="margin-top:12px">Settings are saved in this browser. Version ${BUILD}.</p>`);
+  document.querySelectorAll("[data-theme-pick]").forEach(b => b.addEventListener("click", () => {
+    setTheme(b.dataset.themePick);
+    document.querySelectorAll("[data-theme-pick]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
+  }));
   $("opt-cb").addEventListener("change", e => {
     document.documentElement.classList.toggle("cb", e.target.checked);
     store.set("sa2:cb", e.target.checked);
@@ -1781,7 +1925,7 @@ function openCredits() {
     <li>Shootaround is a fan-made project. It is not affiliated with or endorsed by the NBA, NFL, NHL, MLB, MLS, any soccer league or club, or any player. No team logos are used.</li>
   </ul></div>`);
 }
-const BUILD = "20261206-053121";                                       // stamped by build/bump.py; version.json holds the live one
+const BUILD = "20261206-063242";                                       // stamped by build/bump.py; version.json holds the live one
 let current = "home", routedSport = null, homeStagger = false;
 let viewSeq = 0;                                          // bumps each time a page is opened, so open-animations run once
 let loadToken = 0;
@@ -1931,22 +2075,33 @@ function wireSwipe() {
   v.addEventListener("touchcancel", end, { passive: true });
 }
 
+function renderNav() {
+  // wide screens: a rail of today's games beside the game; phones: a floating island at the bottom
+  document.body.classList.toggle("on-game", !!GAMES[current]);
+  $("rail").innerHTML = GAMES[current] ? `<div class="rail-head">Today · ${allFour().count} of 4 done</div>${gameList(true)}` : "";
+  const tab = (href, icon, label, color, on, done) => `<a href="${href}" style="--gc:${color}" ${on ? 'aria-current="page"' : ""}>${icon}${label}${done ? '<span class="td" aria-label="done"></span>' : ""}</a>`;
+  $("tabbar").innerHTML = tab(`#${SPORT}`, ICON.home, "Today", "var(--f-jm)", !GAMES[current], false) +
+    GAME_ORDER.map(g => tab(`#${SPORT}-${g}`, ICON[GAME_ICON[g]], GAMES[g].title, CARD_FILL[g], current === g, ["won", "lost"].includes(gameStatus(g).kind))).join("");
+}
+function themeNow() { const t = document.documentElement.dataset.theme; return t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); }
+function paintThemeButton() {
+  const dark = themeNow() === "dark", b = $("btn-theme");
+  b.innerHTML = dark ? ICON.sun : ICON.moon;
+  b.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode"); b.title = dark ? "Light mode" : "Dark mode";
+}
+function setTheme(t) {                                    // "light", "dark" or "system"
+  if (t === "system") { delete document.documentElement.dataset.theme; store.del("sa2:theme"); }
+  else { document.documentElement.dataset.theme = t; store.set("sa2:theme", t); }
+  paintThemeButton();
+}
 function render() {
   const root = $("view");
-  // no game tab bar: on a game page, a light row with a way back to today's games and on to the next one
-  if (GAMES[current]) {
-    const i = GAME_ORDER.indexOf(current), open = g => !["won", "lost"].includes(gameStatus(g).kind);
-    const next = [...GAME_ORDER.slice(i + 1), ...GAME_ORDER.slice(0, i)].find(open) || GAME_ORDER[(i + 1) % GAME_ORDER.length];
-    $("nav").innerHTML = `<a class="crumb" href="#${SPORT}">${ICON.back}All ${SPORT === "soccer" ? "soccer" : LG()} games</a>
-      <a class="crumb next" href="#${SPORT}-${next}">Next: ${GAMES[next].title}${ICON.back}</a>`;
-  } else $("nav").innerHTML = "";
   $("sportbar").innerHTML = sportTabs();
-  $("btn-home").href = `#${SPORT}`; $("btn-home").toggleAttribute("aria-current", !GAMES[current]);
   $("meta").innerHTML = `<span><strong>${LG()} · Day ${day.index + 1}</strong> · ${day.label}</span>${eraSwitch()}`;
-  $("era-top").innerHTML = eraSwitch();                   // wide screens show the switch next to the icons instead (no room in the meta row)
-  document.querySelectorAll("#meta [data-era], #era-top [data-era]").forEach(b => b.addEventListener("click", () => setEra(b.dataset.era)));
+  document.querySelectorAll("#meta [data-era]").forEach(b => b.addEventListener("click", () => setEra(b.dataset.era)));
   const g = GAMES[current];
   if (g) g.obj.render(root); else renderHome(root);
+  renderNav();
   tick();
 }
 async function route() {
@@ -1998,7 +2153,9 @@ function tick() {
 }
 
 function start() {
-  $("btn-home").innerHTML = ICON.home;
+  paintThemeButton();
+  $("btn-theme").addEventListener("click", () => setTheme(themeNow() === "dark" ? "light" : "dark"));
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", paintThemeButton);
   $("btn-help").innerHTML = ICON.help; $("btn-stats").innerHTML = ICON.stats; $("btn-settings").innerHTML = ICON.gear;
   $("btn-settings").addEventListener("click", openSettings);
   $("btn-credits").addEventListener("click", openCredits);
