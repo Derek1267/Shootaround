@@ -781,7 +781,7 @@ function wireResult(root, gameId, obj) {
   root.querySelectorAll('[data-act="compare"]').forEach(b => b.addEventListener("click", () => openCompare()));
   root.querySelectorAll('[data-act="goto"]').forEach(b => b.addEventListener("click", () => { closeModal(); location.hash = b.dataset.to; }));
   // the practice round is one puzzle you can redo: a finished one starts over, an unfinished one carries on
-  const startPractice = again => { closeModal(); obj.loadPractice(); if (again || obj.st.done) { store.del(obj.st.key); obj.loadPractice(); } viewSeq++; render(); window.scrollTo(0, 0); };
+  const startPractice = again => { closeModal(); obj.loadPractice(); if (again || obj.st.done) { store.del(obj.st.key); obj.loadPractice(); } viewSeq++; render(); showGame(); };
   root.querySelectorAll('[data-act="practice"]').forEach(b => b.addEventListener("click", () => startPractice(false)));
   root.querySelectorAll('[data-act="practice-again"]').forEach(b => b.addEventListener("click", () => startPractice(true)));
   root.querySelectorAll('[data-act="daily"]').forEach(b => b.addEventListener("click", () => { obj.loadDaily(); viewSeq++; render(); }));
@@ -1754,7 +1754,7 @@ function openArchive(gameId, obj) {
     closeModal();
     ensureDay(D, i).then(() => {
       if (i === day.index) obj.loadDaily(); else obj.loadArchive(i);
-      viewSeq++; render(); window.scrollTo(0, 0);
+      viewSeq++; render(); showGame();
     }).catch(() => { $("msg") && ($("msg").textContent = "Couldn't load that day. Check your connection and try again."); });
   }));
 }
@@ -1781,7 +1781,7 @@ function openCredits() {
     <li>Shootaround is a fan-made project. It is not affiliated with or endorsed by the NBA, NFL, NHL, MLB, MLS, any soccer league or club, or any player. No team logos are used.</li>
   </ul></div>`);
 }
-const BUILD = "20261203-204501";                                       // stamped by build/bump.py; version.json holds the live one
+const BUILD = "20261206-053121";                                       // stamped by build/bump.py; version.json holds the live one
 let current = "home", routedSport = null, homeStagger = false;
 let viewSeq = 0;                                          // bumps each time a page is opened, so open-animations run once
 let loadToken = 0;
@@ -1873,6 +1873,14 @@ async function checkUpdate() {
     await fetch(location.pathname + location.search, { cache: "reload" }).catch(() => {});   // refresh the cached page first
     location.reload();
   } catch (e) {}
+}
+
+/* scroll so the game itself sits at the top of the screen (Home goes to the very top) */
+function showGame() {
+  const v = $("view");
+  if (current === "home" || !v) { window.scrollTo(0, 0); return; }
+  const top = v.getBoundingClientRect().top + window.scrollY - 10;
+  window.scrollTo({ top: Math.max(0, top), behavior: "instant" });
 }
 
 /* ---- app-feel motion helpers ---- */
@@ -1972,7 +1980,7 @@ async function route() {
     if (!sameGame) slideView(pos(game) > pos(prevGame) ? "fwd" : "back");
     else if (sport !== prevSport) slideView(SO.indexOf(sport) > SO.indexOf(prevSport) ? "fwd" : "back");
   }
-  if (!sameGame) window.scrollTo(0, 0);                    // only jump to the top when the game changes, not the sport
+  if (!sameGame && !first) showGame();                    // switching games lands on the game itself; switching sport keeps your place
   const seenKey = "sa2:seen:" + (GAMES[game] ? game : "home");
   if (!store.get(seenKey, false)) { store.set(seenKey, true); openHelp(); }
 }
