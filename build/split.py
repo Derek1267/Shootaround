@@ -2,7 +2,7 @@
 today's block on first visit (the full files stay as the source of truth for the build tools).
 
   data/<set>.core.json   spec, players, practice rounds, day count
-  data/<set>.d<k>.json   days k*50 .. k*50+49 of Journey, Quads, Digits and Flip
+  data/<set>.d<k>.json   days k*50 .. k*50+49 of Journey, Quads, Digits, Flip and Golf (Golf's career lists live in the core)
 
 Run after any build:  python3 split.py
 """
@@ -17,11 +17,11 @@ for s in sorted(sets):
     D = json.load(open(os.path.join(ROOT, f"{s}.json"), encoding="utf-8"))
     H = json.load(open(os.path.join(ROOT, f"hl-{s}.json"), encoding="utf-8"))
     n = len(D["journeyman"])
-    assert len(D["statline"]) == n == len(D["knecht"]) == len(H["days"]), s
-    core = {k: v for k, v in D.items() if k not in ("journeyman", "statline", "knecht")}
+    assert len(D["statline"]) == n == len(D["knecht"]) == len(H["days"]) == len(D["golf"]), s
+    core = {k: v for k, v in D.items() if k not in ("journeyman", "statline", "knecht", "golf")}
     core.update(n=n, chunk=CHUNK, hlPractice=H.get("practice"))
     dump(core, f"{s}.core.json")
     for k in range(0, n, CHUNK):
         dump({"start": k, "journeyman": D["journeyman"][k:k + CHUNK], "statline": D["statline"][k:k + CHUNK],
-              "knecht": D["knecht"][k:k + CHUNK], "hl": H["days"][k:k + CHUNK]}, f"{s}.d{k // CHUNK}.json")
+              "knecht": D["knecht"][k:k + CHUNK], "hl": H["days"][k:k + CHUNK], "golf": D["golf"][k:k + CHUNK]}, f"{s}.d{k // CHUNK}.json")
     print(f"{s}: core {os.path.getsize(os.path.join(OUT, s + '.core.json')) // 1024} KB, {-(-n // CHUNK)} chunks")

@@ -28,7 +28,7 @@ python3 -m http.server 8000
 | File | What it is |
 |---|---|
 | `index.html` | The whole site: layout, styles and game logic |
-| `nba.json`, `nfl.json`, `nhl.json`, `mlb.json`, `soccer.json` | 500 days of Journey, Quads and Digits per sport, plus the player lists for guessing |
+| `nba.json`, `nfl.json`, `nhl.json`, `mlb.json`, `soccer.json` | 500 days of Journey, Quads, Digits and Golf per sport, plus the player lists for guessing and Golf's career lists |
 | `hl-nba.json`, `hl-nfl.json`, `hl-nhl.json`, `hl-mlb.json`, `hl-soccer.json` | 500 days of Flip per sport (5 questions a day) |
 | `*-modern.json` | The same four kinds of file for the Modern era |
 | `data/` | Split copies of the puzzle files that the site loads (made by `split.py`) |
@@ -52,7 +52,9 @@ bash get_data.sh                     # downloads raw data into ../raw-data (~300
 python3 build.py --force             # NBA: Journey, Quads, Digits (~10 min)
 python3 build_sport.py nfl nhl mlb soccer --force
 python3 hl_build.py nba nfl nhl mlb soccer --force   # Flip
-python3 verify.py && python3 verify_sport.py nfl nhl mlb && python3 verify_hl.py
+for s in nba nfl nhl mlb soccer; do python3 golf_build.py $s; done              # Golf
+for s in nba nfl nhl mlb; do python3 golf_build.py $s --era modern; done
+python3 verify.py && python3 verify_sport.py nfl nhl mlb && python3 verify_hl.py && python3 verify_golf.py
 ```
 
 **After any build, split the files for the site.** The site loads a small core file per set plus the 50-day chunk for today, so a first visit downloads about a third as much. Run this after every build or extend:
@@ -88,7 +90,8 @@ The checkers make sure that:
 - every Quads player really fits their group, and each grid has exactly one solution;
 - no group repeats;
 - Journey routes match the data;
-- Flip values match the career and season numbers, with no ties.
+- Flip values match the career and season numbers, with no ties;
+- every Golf hole has one clear answer: the player at that rank with no tie, or the single player closest to the number, and no clue names him.
 
 ## How the puzzles are made
 
@@ -113,3 +116,9 @@ Run `python3 build/bump.py` before each push. It stamps a new build number into 
 ## Rebuilding Quads from a given day
 
 `python3 build/requads.py <sport> <KEEP>` (with `SHOOTAROUND_ERA=modern` for the modern set) keeps the first KEEP days exactly as published and rebuilds the rest with the current categories and variety rules (at most one team group and at most one college-or-draft group per grid). Then run `python3 build/split.py`.
+
+## Golf
+
+`golf_build.py <sport> [--era modern] [--keep N]` writes Golf into a set's main file: `golfLists` (the top 400 on each career list for the era), 500 daily holes and a practice hole. Days are random: about 60% are rank holes ("Who is #50?") and 40% number holes ("Who's closest to 20,000?"). Targets get harder through the week the same way as the other games, and a player isn't reused on the same list for 180 days (60 days for any list). `--keep N` keeps the first N days as published, so new holes can be added without changing ones people have played. Run `verify_golf.py`, then `split.py`.
+
+Lists by sport: NBA points, rebounds, assists, threes, steals, blocks, games; NFL passing, rushing and receiving yards and TDs, receptions, sacks, interceptions (players drafted since 1980); NHL points, goals, assists, games, power-play goals, game-winning goals, PIM; MLB home runs, hits, RBI, runs, steals, wins, strikeouts, saves; soccer league goals, assists and games since 2012–13.
