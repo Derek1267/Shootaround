@@ -35,7 +35,7 @@ def nba_season(y): return f"{y-1}–{str(y)[2:]}"
 if SPORT == "nba":
     P = load_nba()
     for p in P.values():
-        p["stats"] = {k: int(v) for k, v in p["tot"].items() if k in ("pts", "trb", "ast", "stl", "blk", "x3p", "g")}
+        p["stats"] = {k: int(v) for k, v in p["tot"].items() if k in ("pts", "trb", "ast", "stl", "blk", "x3p", "g", "mp", "ft")}
         p["pos_l"] = " / ".join([NBA_POS.get(x, x) for x in p["pos"].split("-") if x and x != "NA"][:1]) or "—"
     CFG = {"league": "NBA", "season": nba_season, "active_to": 2026, "era_from": 1980}
     SINCE = "since 1980"
@@ -45,7 +45,15 @@ else:
     if SPORT == "nfl":
         for p in P.values():
             t = p["tot"]; p["stats"] = {k: int(t.get(src) or 0) for k, src in [("pyd", "pass_yards"), ("ptd", "pass_tds"), ("ryd", "rush_yards"), ("rtd", "rush_tds"),
-                                        ("rec", "receptions"), ("recyd", "rec_yards"), ("rectd", "rec_tds"), ("sk", "def_sacks"), ("int", "def_ints")]}
+                                        ("rec", "receptions"), ("recyd", "rec_yards"), ("rectd", "rec_tds"), ("sk", "def_sacks"), ("int", "def_ints"), ("tkl", "def_solo_tackles"), ("cmp", "pass_completions")]}
+    if SPORT == "nhl":
+        for p in P.values():
+            if p.get("stats"): p["stats"]["sog"] = int((p.get("tot") or {}).get("shots") or 0)
+    if SPORT == "mlb":
+        for p in P.values():
+            if p.get("stats"):
+                b, pt = (p.get("tot") or {}).get("bat") or {}, (p.get("tot") or {}).get("pit") or {}
+                p["stats"].update(dbl=int(b.get("X2B") or 0), tpl=int(b.get("X3B") or 0), sho=int(pt.get("SHO") or 0))
     SINCE = {"nfl": "draft picks since 1980", "nhl": "since 1980", "mlb": "since 1975", "soccer": "since 2012–13"}[SPORT]
 
 def in_pool(p):
@@ -71,15 +79,19 @@ def span(p):
 STATS = {
     "nba": [("pts", "points", "Career points", 4), ("trb", "rebounds", "Career rebounds", 3), ("ast", "assists", "Career assists", 3),
             ("x3p", "3-pointers", "Career 3-pointers made", 2), ("stl", "steals", "Career steals", 1), ("blk", "blocks", "Career blocks", 1),
-            ("g", "games", "Career games played", 1)],
+            ("g", "games", "Career games played", 1), ("mp", "minutes", "Career minutes played", 1), ("ft", "free throws", "Career free throws made", 1)],
     "nfl": [("pyd", "passing yards", "Career passing yards", 3), ("ptd", "passing TDs", "Career passing touchdowns", 2), ("ryd", "rushing yards", "Career rushing yards", 3),
             ("rtd", "rushing TDs", "Career rushing touchdowns", 1), ("rec", "catches", "Career receptions", 2), ("recyd", "receiving yards", "Career receiving yards", 3),
-            ("rectd", "receiving TDs", "Career receiving touchdowns", 1), ("sk", "sacks", "Career sacks", 2), ("int", "interceptions", "Career interceptions", 1)],
+            ("rectd", "receiving TDs", "Career receiving touchdowns", 1), ("sk", "sacks", "Career sacks", 2), ("int", "interceptions", "Career interceptions", 1),
+            ("tkl", "solo tackles", "Career solo tackles", 1), ("cmp", "completions", "Career pass completions", 1)],
     "nhl": [("p", "points", "Career points", 4), ("g", "goals", "Career goals", 4), ("a", "assists", "Career assists", 3), ("gp", "games", "Career games played", 1),
-            ("ppg", "power-play goals", "Career power-play goals", 1), ("gwg", "game-winning goals", "Career game-winning goals", 1), ("pim", "penalty minutes", "Career penalty minutes", 1)],
+            ("ppg", "power-play goals", "Career power-play goals", 1), ("gwg", "game-winning goals", "Career game-winning goals", 1), ("pim", "penalty minutes", "Career penalty minutes", 1),
+            ("shg", "short-handed goals", "Career short-handed goals", 1), ("pm", "plus-minus", "Career plus-minus", 1), ("sog", "shots", "Career shots on goal", 1)],
     "mlb": [("hr", "home runs", "Career home runs", 4), ("h", "hits", "Career hits", 3), ("rbi", "RBIs", "Career RBIs", 2), ("r", "runs", "Career runs scored", 1),
-            ("sb", "stolen bases", "Career stolen bases", 1), ("w", "wins", "Career pitching wins", 2), ("so", "strikeouts", "Career strikeouts (pitching)", 2), ("sv", "saves", "Career saves", 1)],
-    "soccer": [("gl", "goals", "League goals since 2012–13", 4), ("ast", "assists", "League assists since 2012–13", 3), ("g", "games", "League games since 2012–13", 1)],
+            ("sb", "stolen bases", "Career stolen bases", 1), ("w", "wins", "Career pitching wins", 2), ("so", "strikeouts", "Career strikeouts (pitching)", 2), ("sv", "saves", "Career saves", 1),
+            ("dbl", "doubles", "Career doubles", 1), ("tpl", "triples", "Career triples", 1), ("sho", "shutouts", "Career shutouts (pitching)", 1), ("cg", "complete games", "Career complete games", 1)],
+    "soccer": [("gl", "goals", "League goals since 2012–13", 4), ("ast", "assists", "League assists since 2012–13", 3), ("g", "games", "League games since 2012–13", 1),
+               ("caps", "caps", "International caps", 2), ("ig", "goals", "International goals", 2), ("min", "minutes", "League minutes since 2012–13", 1)],
 }[SPORT]
 LISTS, RANKED = {}, {}
 for key, unit, label, _ in STATS:

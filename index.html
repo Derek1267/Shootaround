@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shootaround</title>
-<meta name="description" content="Five quick daily sports puzzles for NBA, NFL, NHL, MLB and soccer fans: Journey, Quads, Digits, Flip and Golf.">
+<meta name="description" content="Six quick daily sports puzzles for NBA, NFL, NHL, MLB and soccer fans: Journey, Quads, Digits, Flip, Pinpoint and Stack.">
 <meta property="og:title" content="Shootaround: daily sports puzzles">
-<meta property="og:description" content="Five quick daily sports puzzles for NBA, NFL, NHL, MLB and soccer fans: Journey, Quads, Digits, Flip and Golf.">
+<meta property="og:description" content="Six quick daily sports puzzles for NBA, NFL, NHL, MLB and soccer fans: Journey, Quads, Digits, Flip, Pinpoint and Stack.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://derek1267.github.io/Shootaround/">
 <meta property="og:image" content="https://derek1267.github.io/Shootaround/og.png">
@@ -38,7 +38,7 @@
   --line: #e6e0f5;
   --accent: #7b3fe4; --on-accent: #fff;
   --g-jm: #7b3fe4;
-  --g-k4: #c2307d; --g-gf: #17803f;
+  --g-k4: #c2307d; --g-pp: #b8265f; --g-st: #6b2fa8;
   --g-sl: #4a45c4;
   --g-hl: #9a2fd0;
   --good: #23905a;
@@ -52,14 +52,14 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #0e0a18; --surface: #17112a; --ink: #f3efff; --muted: #b7aedb; --line: #2c2242;
-    --accent: #a57cff; --on-accent: #160c2e; --g-jm: #a57cff; --g-k4: #e264b4; --g-gf: #5fd08a; --g-sl: #8f8aff; --g-hl: #d49cff;
+    --accent: #a57cff; --on-accent: #160c2e; --g-jm: #a57cff; --g-k4: #e264b4; --g-pp: #f0709a; --g-st: #b993f2; --g-sl: #8f8aff; --g-hl: #d49cff;
     --good: #3bb877; --near: #e0ad35; --miss: #3d3156;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #0e0a18; --surface: #17112a; --ink: #f3efff; --muted: #b7aedb; --line: #2c2242;
-  --accent: #a57cff; --on-accent: #160c2e; --g-jm: #a57cff; --g-k4: #e264b4; --g-gf: #5fd08a; --g-sl: #8f8aff; --g-hl: #d49cff;
+  --accent: #a57cff; --on-accent: #160c2e; --g-jm: #a57cff; --g-k4: #e264b4; --g-pp: #f0709a; --g-st: #b993f2; --g-sl: #8f8aff; --g-hl: #d49cff;
   --good: #3bb877; --near: #e0ad35; --miss: #3d3156;
   color-scheme: dark;
 }
@@ -456,7 +456,7 @@ button.sport { background: transparent; cursor: pointer; font-family: var(--disp
    Every page shares one container, so left edges line up everywhere.
    ===================================================================== */
 :root { --chip-ink: #4f4670; --chip: #e6e0f5; --chip-on: #ffffff; --chip-on-ink: #1e1036; --gold: #f5b400; --gold-ink: #1e1036;
-  --f-jm: #7b3fe4; --f-k4: #c2307d; --f-sl: #4a45c4; --f-hl: #9a2fd0; --f-gf: #13723a; --shadow: 0 1px 0 var(--line), 0 6px 18px rgba(30,16,54,.06); }
+  --f-jm: #7b3fe4; --f-k4: #c2307d; --f-sl: #4a45c4; --f-hl: #9a2fd0; --f-pp: #b8265f; --f-st: #6b2fa8; --shadow: 0 1px 0 var(--line), 0 6px 18px rgba(30,16,54,.06); }
 :root[data-theme="dark"] { --chip-ink: #b7aedb; --chip: #241b38; --chip-on: #f3efff; --chip-on-ink: #1e1036; --shadow: 0 0 0 1px var(--line); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --chip-ink: #b7aedb; --chip: #241b38; --chip-on: #f3efff; --chip-on-ink: #1e1036; --shadow: 0 0 0 1px var(--line); } }
 
@@ -554,7 +554,7 @@ header.top #meta { grid-area: meta; display: flex; align-items: center; justify-
 .others { margin: 0; font-size: 14px; color: var(--muted); }
 .others a { color: var(--ink); font-weight: 600; }
 @media (max-width: 959px) {
-  /* phones and tablets: progress first, then the game cards two by two (Golf across the bottom), so the whole day fits one screen */
+  /* phones and tablets: progress first, then the game cards two by two (Pinpoint across the bottom), so the whole day fits one screen */
   .homepage { gap: 12px; }
   .home-head { display: none; }
   .deck-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
@@ -580,49 +580,97 @@ header.top #meta { grid-area: meta; display: flex; align-items: center; justify-
 .gc-streak .ico { width: 14px; height: 14px; }
 .panel.today .week-wrap { display: block; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
 .others .nw { white-space: nowrap; }
-/* five games: three cards over two on wide screens, two by two plus Golf across the bottom on phones */
+/* six games: three cards over three on wide screens; on phones today's progress runs across the top, then the games two by two */
 .deck { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .deck > .gcard { grid-column: span 2; }
-.deck > .gcard:nth-child(n+4) { grid-column: span 3; }
+.prog .ring-w { position: relative; flex: none; display: grid; place-items: center; margin: 0; font-size: inherit; color: inherit; }
+.prog .ring-n, .prog .mini-t { display: none; }
+/* phones and tablets: today's progress across the top, then the six games two by two */
 @media (max-width: 959px) {
-  .deck { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .deck > .gcard, .deck > .gcard:nth-child(n+4) { grid-column: span 1; }
-  .deck > .gcard:nth-child(5) { grid-column: span 2; }
-  .gcard { min-height: 104px; }
+  .deck-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .deck-layout > .deck, .deck-layout > .board { display: contents; }
+  .deck > .gcard { grid-column: span 1; height: 116px; min-height: 0; }
   .gcard .gc-cta { display: none; }
+  .panel.today { order: -1; grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 18px; min-height: 0; height: 78px; box-sizing: border-box; }
+  .panel.today .prog { display: flex; align-items: center; gap: 10px; flex: none; }
+  .panel.today .ring { width: 54px; height: 54px; }
+  .prog .ring-n { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; font: 800 18px/1 var(--display); color: var(--ink); }
+  .full-t { display: none; }
+  .prog .mini-t { display: block; min-width: 0; margin: 0; font-size: inherit; color: inherit; }
+  .mini-t b { display: block; font: 800 22px/1 var(--display); text-transform: uppercase; }
+  .prog .mini-t span { display: block; font-size: 13px; color: var(--muted); margin-top: 3px; white-space: nowrap; }
+  .panel.today .week-wrap { margin: 0; padding: 0; border: 0; flex: 0 1 230px; min-width: 0; }
+  .panel.today .week-head { display: none; }
+  .panel.today .week { margin-top: 0; gap: 2px; }
+  .panel.today .week div { gap: 3px; font-size: 12px; }
+  .panel.today .week i { width: 20px; height: 20px; border-width: 2px; border-radius: 10px; }
 }
+@media (max-width: 359px) { .prog .mini-t span { display: none; } }
 
 
-/* Golf */
-.hole { margin-top: 12px; border-radius: 16px; padding: 16px; background: color-mix(in srgb, var(--g-gf) 10%, var(--surface)); border: 1px solid color-mix(in srgb, var(--g-gf) 30%, var(--line)); }
+/* Stack */
+.stk-head { --g-pp: var(--g-st); }
+.stk { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+.stk-row { height: 60px; box-sizing: border-box; display: grid; grid-template-columns: 26px minmax(0, 1fr) auto 32px; align-items: center; gap: 10px; padding: 0 8px 0 12px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface); cursor: grab; user-select: none; -webkit-user-select: none; }
+.stk-row:focus-visible { outline: 3px solid var(--g-st); outline-offset: 2px; }
+.stk-row.sel { border-color: var(--g-st); background: color-mix(in srgb, var(--g-st) 12%, var(--surface)); }
+.stk-row.over { border-style: dashed; border-color: var(--g-st); }
+.stk-row.drag { position: relative; z-index: 3; cursor: grabbing; box-shadow: 0 12px 26px rgba(30,16,54,.25); }
+.stk-row.hit { background: color-mix(in srgb, var(--good) 22%, var(--surface)); border-color: var(--good); cursor: default; }
+.stk-row.miss { background: var(--bg); cursor: default; }
+.stk-row.fresh { animation: pop .4s ease-out; }
+.stk-n { font: 800 22px/1 var(--display); color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; }
+.stk-name { min-width: 0; }
+.stk-name small { display: block; height: 16px; font-size: 13px; line-height: 16px; color: var(--muted); white-space: nowrap; }
+.stk-name b { display: block; font: 700 17px/1.25 var(--body); white-space: nowrap; }
+.stk-v { font: 700 15px/1 var(--body); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.stk-v .ico { width: 20px; height: 20px; color: var(--good); stroke-width: 3; }
+.stk-grip { width: 32px; height: 44px; display: grid; place-items: center; color: var(--muted); touch-action: none; cursor: grab; }
+.stk-grip .ico { width: 20px; height: 20px; }
+.stk-go { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 14px; }
+.stk-go .hole-note { margin: 0; }
+.stk-go .primary { flex: none; }
+.stk-marks { font-size: 18px; letter-spacing: 2px; }
+.stk.done .stk-row { grid-template-columns: 26px minmax(0, 1fr) auto; padding-right: 14px; }
+@media (max-width: 560px) { .stk-go { flex-direction: column; align-items: stretch; gap: 10px; margin-top: 10px; } .stk { gap: 6px; margin-top: 12px; } .stk-row { height: 54px; } .stk-head .hole-q { margin: 8px 0 6px; } }
+@media (max-width: 420px) {
+  .stk-row { grid-template-columns: 18px minmax(0, 1fr) auto 26px; gap: 8px; padding: 0 4px 0 10px; }
+  .stk.done .stk-row { grid-template-columns: 18px minmax(0, 1fr) auto; padding-right: 10px; }
+  .stk-name b { font-size: 16px; }
+  .stk-v { font-size: 14px; }
+  .stk-grip { width: 26px; }
+}
+@media (max-width: 360px) { .stk-name b { font-size: 15px; } .stk-n { font-size: 20px; } }
+
+/* Pinpoint */
+.hole { margin-top: 12px; border-radius: 16px; padding: 16px; background: color-mix(in srgb, var(--g-pp) 10%, var(--surface)); border: 1px solid color-mix(in srgb, var(--g-pp) 30%, var(--line)); }
 .hole-top { display: flex; justify-content: space-between; gap: 8px; font: 700 12px/1 var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .hole-top span { display: inline-flex; align-items: center; gap: 6px; }
-.hole-top .ico { color: var(--g-gf); width: 16px; height: 16px; }
+.hole-top .ico { color: var(--g-pp); width: 16px; height: 16px; }
 .hole-q { margin: 12px 0 10px; font: 800 34px/1.05 var(--display); text-transform: uppercase; }
-.hole-q b { color: var(--g-gf); }
+.hole-q b { color: var(--g-pp); }
 .hole-list b { display: block; font-size: 17px; }
 .hole-list span { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
 .scorecard { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
 .stroke { position: relative; height: 54px; border-radius: 12px; border: 1.5px solid var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: var(--surface); }
 .stroke b { font: 800 18px/1 var(--display); color: var(--muted); }
 .stroke span { font: 700 10px/1 var(--body); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); min-height: 10px; }
-.stroke.next { border-style: dashed; border-color: var(--g-gf); }
-.stroke.cup { background: var(--g-gf); border-color: var(--g-gf); }
+.stroke.next { border-style: dashed; border-color: var(--g-pp); }
+.stroke.cup { background: var(--g-pp); border-color: var(--g-pp); }
 .stroke.cup b, .stroke.cup span { color: #fff; }
 .stroke.green { background: color-mix(in srgb, var(--good) 22%, var(--surface)); border-color: var(--good); }
 .stroke.fairway { background: color-mix(in srgb, var(--near) 22%, var(--surface)); border-color: var(--near); }
 .stroke.rough { background: var(--bg); }
 .stroke.skip { border-style: dashed; }
 .stroke.green b, .stroke.fairway b, .stroke.rough b, .stroke.skip b, .stroke.green span, .stroke.fairway span { color: var(--ink); }
-.stroke[data-par]::after { content: attr(data-par); position: absolute; bottom: -16px; font: 700 10px/1 var(--body); letter-spacing: .06em; text-transform: uppercase; color: var(--g-gf); }
 .stroke.fresh { animation: pop .4s ease-out; }
-.hole-note { margin: 24px 0 0; font-size: 14px; color: var(--muted); }
+.hole-note { margin: 14px 0 0; font-size: 14px; color: var(--muted); }
 .row.golf .who small { display: block; font-weight: 500; font-size: 13px; color: var(--muted); margin-top: 2px; }
 .row.fair { border-left: 6px solid #5b8def; }
 @media (max-width: 560px) { .hole-q { font-size: 28px; } .stroke { height: 48px; } }
 
-@media (max-width: 380px) { .gcard { min-height: 92px; padding: 12px; } .deck { gap: 8px; } .homepage, .deck-layout, .board { gap: 10px; } }
-@media (max-width: 340px) { .homepage, .deck-layout, .board { gap: 8px; } .deck { gap: 8px; } .panel.today { padding: 10px 12px; } .panel.today .week-wrap { display: none; } .gcard .gc-ico { width: 28px; height: 28px; } .gcard { min-height: 76px; padding: 10px; } .gcard h2 { font-size: 26px; } .prog b { font-size: 22px; } }   /* smallest phones: today still fits one screen */
+@media (max-width: 380px) { .gcard, .panel.today { padding: 12px; } .homepage, .deck-layout { gap: 8px; } }
+@media (max-width: 340px) { .gcard .gc-ico { width: 28px; height: 28px; } .gcard h2 { font-size: 28px; } .deck > .gcard { height: 104px; } .panel.today .ring { width: 46px; height: 46px; } .prog .ring-n { font-size: 16px; } .panel.today .week i { width: 16px; height: 16px; } }   /* smallest phones: every tile the same size, today still fits one screen */
 @media (max-width: 959px) {
   .gc-art, .gc-streak { display: none; }
   .gcard h2 { margin-top: auto; }
@@ -641,7 +689,7 @@ header.top #meta { grid-area: meta; display: flex; align-items: center; justify-
 #tabbar a[aria-current="page"] { background: var(--gc); color: #fff; }
 #tabbar a .td { position: absolute; top: 7px; right: calc(50% - 19px); width: 8px; height: 8px; border-radius: 4px; background: var(--good); box-shadow: 0 0 0 2px var(--surface); }
 #tabbar a[aria-current="page"] .td { box-shadow: 0 0 0 2px var(--gc); }
-#tabbar { grid-template-columns: repeat(6, minmax(0, 1fr)); width: min(520px, calc(100% - 20px)); padding: 5px; gap: 2px; }   /* Today + five games */
+#tabbar { grid-template-columns: repeat(7, minmax(0, 1fr)); width: min(560px, calc(100% - 16px)); padding: 5px; gap: 1px; }   /* Today + six games */
 #tabbar a { font-size: 10.5px; letter-spacing: 0; }
 #tabbar a .td { right: calc(50% - 17px); }
 @media (min-width: 1200px) { #tabbar { display: none; } }
@@ -762,20 +810,20 @@ function statsHTML(g) {
   return `<div class="stats">${[["Played", s.played], ["Win %", pct], ["Streak", s.streak], ["Best", s.best]]
     .map(([l, v]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("")}</div>`;
 }
-const GAME_VAR = { journey: "--g-jm", quads: "--g-k4", digits: "--g-sl", flip: "--g-hl", golf: "--g-gf" };
+const GAME_VAR = { journey: "--g-jm", quads: "--g-k4", digits: "--g-sl", flip: "--g-hl", pinpoint: "--g-pp", stack: "--g-st" };
 const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 function scoreOf(gameId, s) {                             // short score from a saved game state
   if (!s || !s.done) return null;
   if (gameId === "flip") return `${s.score}/${HL_N}`;
+  if (gameId === "stack") return `${s.won ? s.tries.length : "X"}/${STK_MAX}`;
   if (gameId === "quads") return s.won ? (s.mistakes ? `Solved · ${s.mistakes} miss${s.mistakes === 1 ? "" : "es"}` : "Perfect") : "Not solved";
-  if (gameId === "golf") return s.won ? `${GOLF_TERMS[s.guesses.length]} (${s.guesses.length})` : "Missed";
   return s.won ? `${s.guesses.length}/6` : "X/6";
 }
 function isPerfect(gameId, st) {
   if (!st.done || !st.won) return false;
   if (gameId === "flip") return hl.score() === HL_N;
   if (gameId === "quads") return !st.mistakes && !st.hints;
-  if (gameId === "golf") return st.guesses.length <= 2;          // eagle or better
+  if (gameId === "stack") return st.tries.length === 1;
   return st.guesses.length === 1;
 }
 
@@ -843,14 +891,14 @@ function allFour() {
 }
 
 /* ---- 4. Compare with a friend: paste their shared result, no accounts ---- */
-const GAME_BY_TITLE = { Journey: "journey", Quads: "quads", Digits: "digits", Flip: "flip", Golf: "golf", Journeyman: "journey", Links: "quads", "Stat Line": "digits", "Higher or Lower": "flip" };
+const GAME_BY_TITLE = { Journey: "journey", Quads: "quads", Digits: "digits", Flip: "flip", Pinpoint: "pinpoint", Golf: "pinpoint", Stack: "stack", Journeyman: "journey", Links: "quads", "Stat Line": "digits", "Higher or Lower": "flip" };
 function parseShared(text) {
   return String(text).split(/(?=Shootaround )/).map(b => {
-    const m = b.match(/^Shootaround (.+?) · (Journey(?:man)?|Quads|Links|Digits|Stat Line|Flip|Higher or Lower|Golf) (?:#(\d+)|\(practice\))/);
+    const m = b.match(/^Shootaround (.+?) · (Journey(?:man)?|Quads|Links|Digits|Stat Line|Flip|Higher or Lower|Pinpoint|Golf|Stack) (?:#(\d+)|\(practice\))/);
     if (!m) return null;
     const game = GAME_BY_TITLE[m[2]]; let score = "?";
     if (game === "flip") { const t = b.match(/\b(\d)\/5\b/); if (t) score = `${t[1]}/5`; }
-    else if (game === "golf") { const t = b.match(/(Hole in one|Eagle|Birdie|Par|Double bogey|Bogey) \((\d)\)|Missed/); if (t) score = t[1] ? `${t[1]} (${t[2]})` : "Missed"; }
+    else if (game === "stack") { const t = b.match(/\b([1-3X])\/3\b/); if (t) score = `${t[1]}/3`; }
     else if (game === "quads") {
       const rows = b.split("\n").map(l => (l.match(/🟨|🟩|🟦|🟪|⬛|🟥/gu) || [])).filter(r => r.length === 4);
       const ok = rows.filter(r => r.every(t => t === r[0])).length, miss = rows.length - ok;
@@ -1004,7 +1052,9 @@ function attachAutocomplete(input, list, getNames, onPick) {
 
 const SVG = (d, extra = "") => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${d}</svg>`;
 const ICON = {
-  golf: SVG('<path d="M9 20V3l9 4-9 4"/><ellipse cx="9" cy="20.2" rx="6" ry="1.6"/>'),
+  stack: SVG('<path d="M4 6h16M4 12h11M4 18h6"/>'),
+  grip: SVG('<circle cx="9" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.3" fill="currentColor" stroke="none"/>'),
+  pin: SVG('<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.2"/><path d="M12 1.8v4M12 18.2v4M1.8 12h4M18.2 12h4"/>'),
   sun: SVG('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
   moon: SVG('<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>'),
   home: SVG('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'),
@@ -1040,7 +1090,7 @@ const ICON = {
   soccer: SVG('<circle cx="12" cy="12" r="9"/><path d="M12 8.2l3.6 2.6-1.4 4.2H9.8l-1.4-4.2zM12 8.2V3.4M15.6 10.8l4.4-1.4M14.2 15l2.7 3.8M9.8 15l-2.7 3.8M8.4 10.8L4 9.4"/>'),
 };
 const SPORT_EMOJI = { nba: "🏀", nfl: "🏈", nhl: "🏒", mlb: "⚾", soccer: "⚽" };
-const GAME_ICON = { journey: "route", quads: "grid", digits: "bars", flip: "updown", golf: "golf" };
+const GAME_ICON = { journey: "route", quads: "grid", digits: "bars", flip: "updown", pinpoint: "pin", stack: "stack" };
 
 /* Old names -> today's franchise. Keys are "Nickname" or "Nickname|City" when the nickname alone is ambiguous. */
 const RENAMES = {
@@ -1736,13 +1786,13 @@ document.addEventListener("keydown", e => {
    ===================================================================== */
 
 /* =====================================================================
-   GAME 5: GOLF  (one hole a day: find the player at a spot on a career list)
-   rank hole:  "Who is #50 on the list?"      value hole: "Who's closest to 20,000?"
-   Par 4, six strokes. Each guess shows where that player sits; holing out early scores under par.
+   GAME 5: PINPOINT  (one a day: find the player at a spot on a career list)
+   rank day:  "Who is #50 on the list?"      number day: "Who's closest to 20,000?"
+   Six guesses. Each guess shows where that player sits and which way to aim.
+   (Internally still "golf": the data keys and saved games kept the game's first name.)
    ===================================================================== */
-const GOLF_MAX = 6, GOLF_PAR = 4;
-const GOLF_TERMS = { 1: "Hole in one", 2: "Eagle", 3: "Birdie", 4: "Par", 5: "Bogey", 6: "Double bogey" };
-const GOLF_TIER = { cup: { label: "In the cup", emoji: "⛳" }, green: { label: "On the green", emoji: "🟩" }, fairway: { label: "In the fairway", emoji: "🟨" }, rough: { label: "In the rough", emoji: "⬛" } };
+const GOLF_MAX = 6;
+const GOLF_TIER = { cup: { label: "Got it", short: "Got it", emoji: "🎯" }, green: { label: "Close", short: "Close", emoji: "🟩" }, fairway: { label: "Near", short: "Near", emoji: "🟨" }, rough: { label: "Far off", short: "Far", emoji: "⬛" } };
 const golfIdx = new WeakMap();                           // name -> index and shared ranks, built once per list
 function golfList(key) {
   const l = D.golfLists.lists[key];
@@ -1786,7 +1836,7 @@ const golf = {
   },
   aim(s) {
     const h = this.st.hole, L = this.list();
-    if (s.tier === "cup") return "In the cup!";
+    if (s.tier === "cup") return "Pinpointed!";
     if (h.k === "rank") return `${s.dir === "up" ? "↑ Higher up" : "↓ Further down"} · ${s.away} spot${s.away === 1 ? "" : "s"} away`;
     return `${s.dir === "up" ? "↑ Needs more" : "↓ Needs fewer"} · ${Math.abs(s.diff).toLocaleString()} ${s.diff < 0 ? "short" : "over"}`;
   },
@@ -1794,8 +1844,7 @@ const golf = {
     const shots = this.st.guesses.filter(g => g !== SKIP).map(g => ({ g, s: this.shot(g) })).filter(x => x.s);
     return shots.sort((a, b) => a.s.away - b.s.away)[0] || null;
   },
-  term() { const n = this.st.guesses.length; return GOLF_TERMS[n] || `${n} strokes`; },
-  finish() { const b = this.best(); return b ? GOLF_TIER[b.s.tier].label : "No shots taken"; },
+  away(b) { return `${b.s.away} spot${b.s.away === 1 ? "" : "s"} away`; },
   guess(raw) {
     const st = this.st; if (st.done) return;
     const L = this.list();
@@ -1806,7 +1855,7 @@ const golf = {
     if (name === st.hole.a) { st.done = true; st.won = true; } else if (st.guesses.length >= GOLF_MAX) st.done = true;
     if (st.done && st.mode === "daily") recordStats("golf", st.won);
     this.save(); render(); this.fresh = -1;
-    if (st.done) setTimeout(() => openModal("golf", this, true), reduced() ? 0 : 900); else $("guess").focus();
+    if (st.done) setTimeout(() => openModal("pinpoint", this, true), reduced() ? 0 : 900); else $("guess").focus();
   },
   question(plain) {
     const h = this.st.hole, b = s => plain ? s : `<b>${s}</b>`;
@@ -1814,8 +1863,8 @@ const golf = {
   },
   share() {
     const st = this.st, h = st.hole, L = this.list();
-    const head = st.mode === "practice" ? `Shootaround ${LGE()} · Golf (practice)` : `Shootaround ${LGE()} · Golf #${st.idx + 1}`;
-    const score = st.won ? `${this.term()} (${st.guesses.length})` : `Missed · ${this.finish().toLowerCase()}`;
+    const head = st.mode === "practice" ? `Shootaround ${LGE()} · Pinpoint (practice)` : `Shootaround ${LGE()} · Pinpoint #${st.idx + 1}`;
+    const b = this.best(), score = st.won ? `${st.guesses.length}/${GOLF_MAX}` : `X/${GOLF_MAX}${b ? ` · closest ${this.away(b)}` : ""}`;
     const strokes = st.guesses.map(g => g === SKIP ? "⬜" : GOLF_TIER[this.shot(g).tier].emoji).join("");
     return `${head}  ${score}\n${strokes}\n${h.k === "rank" ? "#" + h.t : "Closest to " + h.t.toLocaleString()} · ${L.l.toLowerCase()}`;
   },
@@ -1824,13 +1873,13 @@ const golf = {
     const it = `${h.a}: #${h.ar} with ${h.av.toLocaleString()} ${L.u}`;
     const b = this.best();
     return { won: st.won,
-      title: st.won ? (n === 1 ? "Hole in one!" : n < GOLF_PAR ? `${this.term()}!` : this.term()) : "Missed the cup",
-      text: st.won ? `${it}. You holed out in ${n} stroke${n === 1 ? "" : "s"} (par ${GOLF_PAR}).`
-        : `It was ${it}. ${b ? `Your closest: ${b.g}, ${GOLF_TIER[b.s.tier].label.toLowerCase()}.` : ""}`,
+      title: st.won ? (n === 1 ? "First guess!" : `Got it in ${n}`) : "Not this time",
+      text: st.won ? `${it}. You found him in ${n} guess${n === 1 ? "" : "es"}.`
+        : `It was ${it}. ${b ? `Your closest: ${b.g}, ${this.away(b)}.` : ""}`,
       summary: `<ul class="summary">${st.guesses.map((g, i) => {
         if (g === SKIP) return `<li><span>${i + 1}. Skipped</span><span></span></li>`;
         const s = this.shot(g);
-        return `<li><span>${i + 1}. ${esc(g)}</span><span>#${s.rank} · ${s.v.toLocaleString()} ${esc(L.u)} · ${GOLF_TIER[s.tier].label}</span></li>`;
+        return `<li><span>${i + 1}. ${esc(g)}</span><span>#${s.rank} · ${s.v.toLocaleString()} ${esc(L.u)} · ${s.tier === "cup" ? "Got it" : this.away({ s })}</span></li>`;
       }).join("")}</ul>` };
   },
   render(root) {
@@ -1842,11 +1891,11 @@ const golf = {
     const card = Array.from({ length: GOLF_MAX }, (_, i) => {
       const g = st.guesses[i], s = g && g !== SKIP ? this.shot(g) : null;
       const cls = !g ? (i === st.guesses.length && !st.done ? "next" : "") : g === SKIP ? "skip" : s.tier;
-      return `<li class="stroke ${cls} ${i === this.fresh ? "fresh" : ""}" ${i === GOLF_PAR - 1 ? 'data-par="Par"' : ""}><b>${i + 1}</b><span>${!g ? "" : g === SKIP ? "Skip" : s.tier === "cup" ? "Cup" : s.tier === "green" ? "Green" : s.tier === "fairway" ? "Fairway" : "Rough"}</span></li>`;
+      return `<li class="stroke ${cls} ${i === this.fresh ? "fresh" : ""}"><b>${i + 1}</b><span>${!g ? "" : g === SKIP ? "Skip" : GOLF_TIER[s.tier].short}</span></li>`;
     }).join("");
     const rows = Array.from({ length: GOLF_MAX }, (_, i) => {
       const g = st.guesses[i];
-      if (!g) return i === st.guesses.length && !st.done ? `<li class="row empty"><span class="n">${i + 1}</span><span class="who left">${GOLF_MAX - i} stroke${GOLF_MAX - i === 1 ? "" : "s"} left${i < GOLF_PAR ? ` · par in ${GOLF_PAR - i}` : ""}</span></li>` : "";
+      if (!g) return i === st.guesses.length && !st.done ? `<li class="row empty"><span class="n">${i + 1}</span><span class="who left">${GOLF_MAX - i} guess${GOLF_MAX - i === 1 ? "" : "es"} left</span></li>` : "";
       if (g === SKIP) return `<li class="row skip ${i === this.fresh ? "fresh" : ""}"><span class="n">${i + 1}</span><span class="who">Skipped</span></li>`;
       const s = this.shot(g);
       const cls = { cup: "hit", green: "near", fairway: "fair", rough: "miss" }[s.tier];
@@ -1854,20 +1903,20 @@ const golf = {
     }).join("");
     root.innerHTML = `<div class="layout"><div class="main">
       <section class="card">
-        <div class="title-row"><span class="tl"><h2 class="game-title" style="color:var(--g-gf)">Golf</h2><button class="qhelp" type="button" data-help aria-label="How to play Golf" title="How to play" style="--gc:var(--g-gf)">${ICON.q}</button></span>
+        <div class="title-row"><span class="tl"><h2 class="game-title" style="color:var(--g-pp)">Pinpoint</h2><button class="qhelp" type="button" data-help aria-label="How to play Pinpoint" title="How to play" style="--gc:var(--g-pp)">${ICON.q}</button></span>
           <div class="badges">${st.mode === "practice" ? '<span class="badge pr">Practice</span>' : ""}${archBadge()}</div></div>
         <div class="hole">
-          <div class="hole-top"><span>${ICON.golf}${h.k === "rank" ? "Rank hole" : "Number hole"}</span><span>Par ${GOLF_PAR} · ${GOLF_MAX} strokes</span></div>
+          <div class="hole-top"><span>${ICON.pin}${h.k === "rank" ? "Find the rank" : "Closest number"}</span><span>${GOLF_MAX} guesses</span></div>
           <p class="hole-q">${this.question()}</p>
           <div class="hole-list"><b>${esc(L.l)}</b><span>${LG()} · ${esc(G.pool)}${SPORT === "soccer" ? " · league games" : ""}</span></div>
         </div>
-        <ol class="scorecard" aria-label="Your strokes">${card}</ol>
-        <p class="hole-note">${h.k === "rank" ? "Each guess shows where that player ranks. Aim up or down the list." : "Each guess shows that player's total. Aim for more or fewer."} ${st.done && !st.won ? "" : "Closest guesses land on the green."}</p>
+        <ol class="scorecard" aria-label="Your guesses">${card}</ol>
+        <p class="hole-note">${h.k === "rank" ? "Each guess shows where that player ranks. Aim up or down the list." : "Each guess shows that player's total. Aim for more or fewer."} Green is within 2 spots, yellow within 10.</p>
       </section>
       ${cluePanel(defs, vals, shown)}</div>
       <aside class="side">
         ${st.done ? "" : guessForm()}
-        <ol class="log" aria-label="Your strokes">${rows}</ol>
+        <ol class="log" aria-label="Your guesses">${rows}</ol>
         ${pageFooter(st)}
       </aside></div>`;
     if (!st.done) {
@@ -1875,7 +1924,153 @@ const golf = {
       root.querySelector("form").addEventListener("submit", e => { e.preventDefault(); this.guess(pick() || $("guess").value.trim()); });
       $("skip").addEventListener("click", () => this.guess(SKIP));
     }
-    wireResult(root, "golf", this);
+    wireResult(root, "pinpoint", this);
+  }
+};
+
+/* =====================================================================
+   GAME 6: STACK  (one a day: put five players in order on a career list, most at the top)
+   Three tries. After each check, players in the right spot turn green and stay put.
+   Drag a row (or its grip on touch screens), tap two rows to swap them, or use ↑ ↓ on a focused row.
+   ===================================================================== */
+const STK_MAX = 3;
+function stkName(n) {                                    // two lines: first name(s) small, last name bold
+  const m = String(n).match(/^(.*?)\s*(\([^)]*\))?$/), base = m[1], yrs = m[2] || "";
+  const w = base.split(" "), suf = /^(Jr\.?|Sr\.?|II|III|IV)$/.test(w[w.length - 1]) && w.length > 2 ? 2 : 1;
+  const last = w.slice(-suf).join(" "), first = w.slice(0, -suf).join(" ");
+  return { first: [first, yrs].filter(Boolean).join(" "), last };
+}
+const stack = {
+  st: null, store: "stack", sel: -1, fresh: false,
+  loadDaily() { this.loadAt(day.index, "daily"); },
+  loadArchive(i) { this.loadAt(i, "archive"); },
+  loadAt(i, mode) {
+    const list = D.stack, p = list[((i % list.length) + list.length) % list.length];
+    this.begin(p, mode, i, puzzleKey("stack", i, mode));
+  },
+  loadPractice() { this.begin(D.practice.stack, "practice", -1, practiceKey("stack")); },
+  begin(p, mode, idx, key) {
+    const s = store.get(key, null), ok = s && s.sig === this.sig(p);
+    this.sel = -1;
+    this.st = { mode, idx, key, p, ans: { n: p.n.join(" > ") }, order: ok ? s.order : p.o.map(k => p.n[k]), tries: ok ? s.tries : [], done: ok ? s.done : false, won: ok ? s.won : false };
+  },
+  sig(p) { return `${p.s}:${p.n.join("|")}`; },
+  save() { const st = this.st; if (st.key) store.set(st.key, { sig: this.sig(st.p), order: st.order, tries: st.tries, done: st.done, won: st.won }); },
+  list() { return D.golfLists.lists[this.st.p.s]; },
+  value(n) { const L = this.list(); return L.v[L.n.indexOf(n)]; },
+  // positions that the last check got right stay locked in place
+  locked(k) { const t = this.st.tries[this.st.tries.length - 1]; return !!t && t[k] === this.st.p.n[k]; },
+  swap(a, b) {
+    const st = this.st; if (st.done || a === b || this.locked(a) || this.locked(b)) return false;
+    [st.order[a], st.order[b]] = [st.order[b], st.order[a]]; this.save(); return true;
+  },
+  step(k, dir) {                                         // move one row up or down, hopping over locked rows
+    let j = k + dir; while (j >= 0 && j < 5 && this.locked(j)) j += dir;
+    if (j < 0 || j > 4) return k;
+    this.swap(k, j); return j;
+  },
+  check() {
+    const st = this.st; if (st.done) return;
+    st.tries.push(st.order.slice()); this.sel = -1; this.fresh = true;
+    if (st.order.every((n, k) => n === st.p.n[k])) { st.done = true; st.won = true; }
+    else if (st.tries.length >= STK_MAX) st.done = true;
+    if (st.done && st.mode === "daily") recordStats("stack", st.won);
+    this.save(); render(); this.fresh = false;
+    if (st.done) setTimeout(() => openModal("stack", this, true), reduced() ? 0 : 900);
+  },
+  marks(t) { return t.map((n, k) => n === this.st.p.n[k] ? "🟩" : "⬛").join(""); },
+  share() {
+    const st = this.st, L = this.list();
+    const head = st.mode === "practice" ? `Shootaround ${LGE()} · Stack (practice)` : `Shootaround ${LGE()} · Stack #${st.idx + 1}`;
+    return `${head}  ${st.won ? st.tries.length : "X"}/${STK_MAX}\n${st.tries.map(t => this.marks(t)).join("\n")}\n${L.l}`;
+  },
+  result() {
+    const st = this.st, L = this.list(), n = st.tries.length;
+    return { won: st.won,
+      title: st.won ? (n === 1 ? "First try!" : `Stacked in ${n}`) : "Not this time",
+      text: st.won ? `You put all five in order in ${n} ${n === 1 ? "try" : "tries"}.` : "Here's the right order:",
+      summary: `<ol class="summary">${st.p.n.map((p, k) => `<li><span>${k + 1}. ${esc(p)}</span><span>${this.value(p).toLocaleString()} ${esc(L.u)}</span></li>`).join("")}</ol>` };
+  },
+  render(root) {
+    if (!this.st) this.loadDaily();
+    const st = this.st, L = this.list(), last = st.tries[st.tries.length - 1];
+    const shown = st.done && !st.won ? st.p.n : st.order;
+    const rows = shown.map((n, k) => {
+      const nm = stkName(n), lock = !st.done && this.locked(k);
+      const right = st.done ? (st.won || (last && last[k] === n)) : lock;
+      const cls = [right ? "hit" : st.done ? "miss" : "", lock ? "lock" : "", this.sel === k ? "sel" : "", lock && this.fresh ? "fresh" : ""].join(" ");
+      return `<div class="stk-row ${cls}" data-k="${k}" ${st.done || lock ? 'role="group"' : 'tabindex="0" role="button"'} aria-label="${k + 1}. ${esc(n)}${lock || (st.done && right) ? ", in the right spot" : ""}${st.done ? `, ${this.value(n).toLocaleString()} ${esc(L.u)}` : ""}">
+        <span class="stk-n">${k + 1}</span>
+        <span class="stk-name"><small>${esc(nm.first)}</small><b>${esc(nm.last)}</b></span>
+        <span class="stk-v">${st.done ? this.value(n).toLocaleString() : lock ? ICON.check : ""}</span>
+        ${st.done ? "" : `<span class="stk-grip" aria-hidden="true">${lock ? "" : ICON.grip}</span>`}</div>`;
+    }).join("");
+    const tries = Array.from({ length: STK_MAX }, (_, i) => {
+      const t = st.tries[i];
+      if (!t) return i === st.tries.length && !st.done ? `<li class="row empty"><span class="n">${i + 1}</span><span class="who left">${STK_MAX - i} ${STK_MAX - i === 1 ? "try" : "tries"} left</span></li>` : "";
+      const ok = t.filter((n, k) => n === st.p.n[k]).length;
+      return `<li class="row stk-try ${ok === 5 ? "hit" : ok >= 3 ? "near" : "miss"}"><span class="n">${i + 1}</span><span class="who stk-marks" aria-label="${ok} of 5 in the right spot">${this.marks(t)}</span><span class="why">${ok} of 5 in place</span></li>`;
+    }).join("");
+    root.innerHTML = `<div class="layout"><div class="main">
+      <section class="card">
+        <div class="title-row"><span class="tl"><h2 class="game-title" style="color:var(--g-st)">Stack</h2><button class="qhelp" type="button" data-help aria-label="How to play Stack" title="How to play" style="--gc:var(--g-st)">${ICON.q}</button></span>
+          <div class="badges">${st.mode === "practice" ? '<span class="badge pr">Practice</span>' : ""}${archBadge()}</div></div>
+        <div class="hole stk-head">
+          <div class="hole-top"><span>${ICON.stack}Most at the top</span><span>${STK_MAX} tries</span></div>
+          <p class="hole-q">${esc(L.l)}</p>
+          <div class="hole-list"><span>${LG()} · ${esc(D.golfLists.pool)}</span></div>
+        </div>
+        <div class="stk ${st.done ? "done" : ""}" role="group" aria-label="Your order, most at the top">${rows}</div>
+        ${st.done ? "" : `<div class="stk-go"><p class="hole-note">Drag the players into order, or tap two to swap them.${st.tries.length ? " Green ones are locked in." : ""}</p><button class="primary" type="button" id="stk-check">Check order</button></div>`}
+      </section></div>
+      <aside class="side">
+        <ol class="log" aria-label="Your tries">${tries}</ol>
+        ${pageFooter(st)}
+      </aside></div>`;
+    if (!st.done) this.wire(root);
+    wireResult(root, "stack", this);
+  },
+  wire(root) {
+    const list = root.querySelector(".stk"), rowsAt = () => [...list.querySelectorAll(".stk-row")];
+    const redraw = focusK => { render(); if (focusK != null) { const r = $("view").querySelector(`.stk-row[data-k="${focusK}"]`); if (r) r.focus(); } };
+    $("stk-check").addEventListener("click", () => this.check());
+    rowsAt().forEach(row => {
+      const k = +row.dataset.k;
+      if (this.locked(k)) return;
+      row.addEventListener("keydown", e => {
+        if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); this.sel = -1; redraw(this.step(k, e.key === "ArrowUp" ? -1 : 1)); }
+        else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tap(k); }
+      });
+      row.addEventListener("click", () => { if (row._skip) { row._skip = false; return; } tap(k); });
+      row.addEventListener("pointerdown", e => {
+        if (e.button !== 0) return;
+        if (e.pointerType !== "mouse" && !e.target.closest(".stk-grip")) return;     // touch on the name: a tap (click) or a page scroll
+        row._skip = true;                                                            // this press is handled here, not by click
+        const y0 = e.clientY, rects = rowsAt().map(r => r.getBoundingClientRect());
+        let moved = false, over = -1;
+        row.setPointerCapture(e.pointerId);
+        const move = ev => {
+          const dy = ev.clientY - y0;
+          if (!moved && Math.abs(dy) < 6) return;
+          moved = true; row.classList.add("drag"); row.style.transform = `translateY(${dy}px)`;
+          const mid = rects[k].top + rects[k].height / 2 + dy;
+          over = rects.findIndex(r => mid >= r.top && mid < r.bottom);
+          rowsAt().forEach((r, j) => r.classList.toggle("over", j === over && j !== k && !this.locked(j)));
+        };
+        const up = () => {
+          row.removeEventListener("pointermove", move); row.removeEventListener("pointerup", up); row.removeEventListener("pointercancel", up);
+          if (!moved) { tap(k); return; }
+          if (over >= 0 && this.swap(k, over)) { this.sel = -1; }
+          redraw();
+        };
+        row.addEventListener("pointermove", move); row.addEventListener("pointerup", up); row.addEventListener("pointercancel", up);
+      });
+    });
+    const tap = k => {
+      if (this.sel < 0) { this.sel = k; redraw(k); return; }
+      if (this.sel === k) { this.sel = -1; redraw(k); return; }
+      const a = this.sel; this.sel = -1; this.swap(a, k); redraw(k);
+    };
   }
 };
 
@@ -1884,9 +2079,10 @@ const GAMES = {
   quads: { title: "Quads", blurb: "Sort 16 players into four groups of four.", color: "var(--g-k4)", obj: k4 },
   digits: { title: "Digits", blurb: "Name the player from their career numbers.", color: "var(--g-sl)", obj: sl },
   flip: { title: "Flip", blurb: "Five quick calls on career and season stats.", color: "var(--g-hl)", obj: hl },
-  golf: { title: "Golf", blurb: "Find the player at a spot on a career list. Par 4.", color: "var(--g-gf)", obj: golf }
+  pinpoint: { title: "Pinpoint", blurb: "Find the player at an exact spot on a career list.", color: "var(--g-pp)", obj: golf },
+  stack: { title: "Stack", blurb: "Put five players in order on a career list.", color: "var(--g-st)", obj: stack }
 };
-const GAME_ORDER = ["journey", "quads", "digits", "flip", "golf"];
+const GAME_ORDER = ["journey", "quads", "digits", "flip", "pinpoint", "stack"];
 let NAMES = [];
 
 function gameStatus(g) {
@@ -1895,12 +2091,12 @@ function gameStatus(g) {
   if (!s.done) return { kind: "live", text: "In progress" };
   if (!s.won) return { kind: "lost", text: "Missed" };
   if (g === "flip") return { kind: s.won ? "won" : "lost", text: `${s.score}/5 right` };
+  if (g === "stack") return { kind: "won", text: `Stacked in ${s.tries.length}` };
   if (g === "quads") return { kind: "won", text: s.mistakes ? `Solved · ${s.mistakes} miss${s.mistakes === 1 ? "" : "es"}` : "Perfect" };
-  if (g === "golf") return { kind: "won", text: `${GOLF_TERMS[s.guesses.length]} · ${s.guesses.length}` };
   return { kind: "won", text: `Solved in ${s.guesses.length}` };
 }
 function todayLevel(g) {
-  const list = g === "journey" ? D.journeyman : g === "quads" ? D.knecht : g === "golf" ? D.golf : D.statline;
+  const list = g === "journey" ? D.journeyman : g === "quads" ? D.knecht : g === "pinpoint" ? D.golf : g === "stack" ? D.stack : D.statline;
   return list[dailyIndex(list.length)].lvl;
 }
 function sportTabs() {
@@ -1914,14 +2110,14 @@ function gameProgress(g) {
   if (s.done) return 1;
   if (g === "quads") return Math.min(.9, .1 + (s.solved || []).length * .22);
   if (g === "flip") return Math.min(.9, .1 + (s.picks || []).length * .18);
-  if (g === "golf") return Math.min(.9, .15 + (s.guesses || []).length * .14);
+  if (g === "stack") return Math.min(.9, .15 + (s.tries || []).length * .3);
   return Math.min(.9, .15 + (s.guesses || []).length * .14);
 }
 function ringSVG(pct, color, size, w) {
   const r = (size - w) / 2, c = 2 * Math.PI * r;
   return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle class="trk" cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke-width="${w}"/>${pct > 0 ? `<circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${(c * pct).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/>` : ""}</svg>`;
 }
-const CARD_FILL = { journey: "var(--f-jm)", quads: "var(--f-k4)", digits: "var(--f-sl)", flip: "var(--f-hl)", golf: "var(--f-gf)" };
+const CARD_FILL = { journey: "var(--f-jm)", quads: "var(--f-k4)", digits: "var(--f-sl)", flip: "var(--f-hl)", pinpoint: "var(--f-pp)", stack: "var(--f-st)" };
 function statusLine(g) {
   const s = gameStatus(g);
   return s.kind === "todo" ? `${LEVELS[todayLevel(g)]} · not started` : s.text;
@@ -1940,7 +2136,7 @@ function weekStrip() {
     const cls = full ? "full" : (k === 0 && a.count ? "part" : "");
     cells.push(`<div class="${k === 0 ? "today" : ""}"><i class="${cls}"></i>${"SMTWTFS"[d.getUTCDay()]}</div>`);
   }
-  return `<div class="week" role="img" aria-label="All five games done on ${cells.filter(c => c.includes('"full"')).length} of the last 7 days">${cells.join("")}</div>`;
+  return `<div class="week" role="img" aria-label="All six games done on ${cells.filter(c => c.includes('"full"')).length} of the last 7 days">${cells.join("")}</div>`;
 }
 function renderHome(root) {
   const a = allFour();
@@ -1959,16 +2155,16 @@ function renderHome(root) {
     const n = GAME_ORDER.filter(g => store.get(`sa2:${ek(k)}:${GAMES[g].obj.store}:day:${day.key}`, { done: false }).done).length;
     return `<span class="nw"><a href="#${k}">${SPORTS[k].label}</a> ${n}/${GAME_ORDER.length}</span>`;
   }).join(" · ");
-  const sub = a.doneToday ? (a.streak > 1 ? `All five done · ${a.streak}-day streak` : "All five done today") : a.streak ? `Finish all five to make it ${a.streak + 1} days` : "Finish all five to start a streak";
+  const sub = a.doneToday ? (a.streak > 1 ? `All six done · ${a.streak}-day streak` : "All six done today") : a.streak ? `Finish all six to make it ${a.streak + 1} days` : "Finish all six to start a streak";
   root.innerHTML = `<div class="homepage">
     <div class="home-head"><h1>Today's deck</h1><p class="countdown"></p></div>
     <div class="deck-layout">
       <div class="deck ${homeStagger ? "stagger" : ""}">${cards}</div>
       <aside class="board">
         <section class="panel today" aria-label="Today's progress">
-          <div class="prog">${ringSVG(a.count / GAME_ORDER.length, "var(--gold)", 72, 8)}<div><b>${a.count} of ${GAME_ORDER.length} done</b><span>${sub}</span></div></div>
+          <div class="prog"><span class="ring-w">${ringSVG(a.count / GAME_ORDER.length, "var(--gold)", 72, 8)}<span class="ring-n" aria-hidden="true">${a.count}/${GAME_ORDER.length}</span></span><div class="mini-t"><b>Today</b><span>${a.doneToday ? "All done" : a.streak ? `${a.streak}-day streak` : "No streak yet"}</span></div><div class="full-t"><b>${a.count} of ${GAME_ORDER.length} done</b><span>${sub}</span></div></div>
           ${gameList(false)}
-          <div class="week-wrap"><div class="week-head"><b>This week</b><span>${a.best ? `Best streak: ${a.best} day${a.best === 1 ? "" : "s"}` : "All five, every day"}</span></div>${weekStrip()}</div>
+          <div class="week-wrap"><div class="week-head"><b>This week</b><span>${a.best ? `Best streak: ${a.best} day${a.best === 1 ? "" : "s"}` : "All six, every day"}</span></div>${weekStrip()}</div>
         </section>
       </aside>
     </div>
@@ -2015,22 +2211,27 @@ const HELP = {
     <li><span class="legend" style="background:var(--good)"></span>Exact. <span class="legend" style="background:var(--near);margin-left:8px"></span>Close.</li>
     <li>${ICON.skip} Skip uses up a guess and unlocks the next clue.</li>
       <li class="kbd-tip">Keyboard: type a name, use ↑ ↓ to pick from the list and Enter to guess.</li></ul></div>`,
-  golf: () => `<h2>${ICON.golf} Golf</h2><div class="how"><ul>
-    <li>Each day is one hole on a ${LG()} career list. Some days it's a <b>rank hole</b> ("Who is #50?"), other days a <b>number hole</b> ("Who's closest to 20,000?").</li>
+  pinpoint: () => `<h2>${ICON.pin} Pinpoint</h2><div class="how"><ul>
+    <li>Each day is one spot on a ${LG()} career list. Some days you <b>find the rank</b> ("Who is #50?"), other days the <b>closest number</b> ("Who's closest to 20,000?").</li>
     <li>Type a player and pick from the list. Each guess shows where he ranks and his total, with an arrow telling you which way to aim.</li>
-    <li>Par is ${GOLF_PAR}; you get ${GOLF_MAX} strokes. Hole out in 1 for a hole in one, 2 for an eagle, 3 for a birdie, 4 for par, then bogey and double bogey.</li>
-    <li>Miss the cup and your closest guess decides where you finish: <b>on the green</b> (within 2 spots), <b>in the fairway</b> (within 10) or <b>in the rough</b>. On number holes, "spots" means how many players were closer.</li>
+    <li>You get ${GOLF_MAX} guesses. Each one is marked <b>green</b> if it's within 2 spots, <b>yellow</b> within 10, or <b>grey</b> if it's further off. On number days, "spots" means how many players were closer.</li>
     <li>The first clue is free and each miss opens another. Lists rank players from the era you picked, and the hole says which list it is.</li>
-    <li class="kbd-tip">Keyboard: type a name, use ↑ ↓ to pick, Enter to play the shot.</li></ul></div>`
+    <li class="kbd-tip">Keyboard: type a name, use ↑ ↓ to pick, Enter to guess.</li></ul></div>`,
+  stack: () => `<h2>${ICON.stack} Stack</h2><div class="how"><ul>
+    <li>Each day shows five ${LG()} players and one career list. Put them in order, with the most at the top.</li>
+    <li>Drag a player to swap him with another, or tap two players to swap them. On a phone, drag by the dots on the right.</li>
+    <li>Press <b>Check order</b>. Players in the right spot turn <b>green</b> and lock in place. You get ${STK_MAX} tries.</li>
+    <li>When you're done, every player's total is shown. Lists rank players from the era you picked.</li>
+    <li class="kbd-tip">Keyboard: Tab to a player, ↑ ↓ to move him, or Enter on two players to swap them.</li></ul></div>`
 };
 document.addEventListener("click", e => { if (e.target.closest && e.target.closest("[data-help]")) openHelp(); });
 function openHelp() {
   const g = GAMES[current];
   const body = g ? HELP[current]() : `<h2>How it works</h2><div class="how"><ul>
-      <li>Every day there are five new puzzles for each sport: ${ICON.route} Journey, ${ICON.grid} Quads, ${ICON.bars} Digits, ${ICON.updown} Flip and ${ICON.golf} Golf.</li>
+      <li>Every day there are six new puzzles for each sport: ${ICON.route} Journey, ${ICON.grid} Quads, ${ICON.bars} Digits, ${ICON.updown} Flip, ${ICON.pin} Pinpoint and ${ICON.stack} Stack.</li>
       <li>Switch sports with the tabs at the top. Each sport and game keeps its own streak.</li>
       <li>Hop between games with the bar at the bottom (on a computer, the list beside the game), or swipe left and right on a phone. The moon button switches to dark mode.</li>
-      <li>After a game, copy your result or share it as an image, and paste a friend's result into <b>Compare</b> to see how you stack up. Finish all five games in a day to build an all-four streak.</li>
+      <li>After a game, copy your result or share it as an image, and paste a friend's result into <b>Compare</b> to see how you stack up. Finish all six games in a day to build an all-four streak.</li>
       <li><b>Modern</b> or <b>All-time</b>: Modern uses players from the 2010s and 2020s; All-time goes back to 1980. Each has its own daily puzzles and streaks.</li>
       <li>Each game has one practice round for warming up: a medium puzzle, separate from the daily ones. You can redo it as often as you like, and it doesn't touch your stats.</li>
       <li>New puzzles arrive at midnight, your time.</li></ul></div>`;
@@ -2048,7 +2249,7 @@ function openStats(sel) {
     <div class="sports stat-tabs" role="group" aria-label="Sport">${tabs}</div>
     <table class="stat-table"><thead><tr><th>Game</th><th>Played</th><th>Win</th><th>Streak</th><th>Best</th></tr></thead><tbody>${rows}</tbody></table>
     ${(() => { const a = store.get(`sa2:${ek(sel)}:allfour`, { streak: 0, best: 0, days: 0, last: null }); const cur = a.last === day.index || a.last === day.index - 1 ? a.streak : 0;
-       return `<p class="allfour-stat"><b>All five in a day:</b> ${a.days || 0} day${a.days === 1 ? "" : "s"} · streak ${cur} · best ${a.best}</p>`; })()}
+       return `<p class="allfour-stat"><b>All six in a day:</b> ${a.days || 0} day${a.days === 1 ? "" : "s"} · streak ${cur} · best ${a.best}</p>`; })()}
     <p class="foot-note" style="margin-top:12px">A win means solving the puzzle (3 or more right in Flip). Stats are saved in this browser only.</p>`);
   $("modal-root").querySelectorAll("[data-sp]").forEach(btn => btn.addEventListener("click", () => { openStats(btn.dataset.sp); const f = $("modal-root").querySelector(`[data-sp="${btn.dataset.sp}"]`); if (f) f.focus(); }));
 }
@@ -2130,7 +2331,7 @@ function openCredits() {
     <li>Shootaround is a fan-made project. It is not affiliated with or endorsed by the NBA, NFL, NHL, MLB, MLS, any soccer league or club, or any player. No team logos are used.</li>
   </ul></div>`);
 }
-const BUILD = "20261212-200228";                                       // stamped by build/bump.py; version.json holds the live one
+const BUILD = "20261212-230029";                                       // stamped by build/bump.py; version.json holds the live one
 let current = "home", routedSport = null, homeStagger = false;
 let viewSeq = 0;                                          // bumps each time a page is opened, so open-animations run once
 let loadToken = 0;
@@ -2142,6 +2343,7 @@ function chunkOf(d, i) { const n = d.n, idx = ((i % n) + n) % n; return Math.flo
 function addChunk(d, c) {
   ["journeyman", "statline", "knecht"].forEach(k => c[k].forEach((v, j) => { d[k][c.start + j] = v; }));
   c.hl.forEach((v, j) => { d.hl[c.start + j] = v; });
+  if (c.stack) { d.stack = d.stack || []; c.stack.forEach((v, j) => { d.stack[c.start + j] = v; }); }
   if (c.golf) { d.golf = d.golf || []; c.golf.forEach((v, j) => { d.golf[c.start + j] = v; }); }
   d._chunks.add(c.start / d.chunk);
 }
@@ -2208,9 +2410,9 @@ async function useSport(k, token) {
   D = d;
   SPORT = k; PLAYERS = D._players; NAMES = [...PLAYERS.keys()];
   const [y, mo, da] = D.epoch.split("-").map(Number); EPOCH = Date.UTC(y, mo - 1, da); day = today();
-  GAME_ORDER.forEach(g => { GAMES[g].obj.st = null; });      // every game, Golf included, reloads for the new sport or era
+  GAME_ORDER.forEach(g => { GAMES[g].obj.st = null; });      // every game, Pinpoint included, reloads for the new sport or era
   store.set("sa2:sport", k);
-  $("foot").textContent = `${SPORTS[k].label} stats from ${SPORTS[k].src}, current to the ${D.built.slice(0, 4)} data update. ${!hasEras(k) ? "League numbers start in 2012–13." : ERA === "modern" ? "Modern era: players from the 2010s and 2020s." : "All-time: players since 1980."} ${D.journeyman.length} days of Journey, Quads, Digits, Flip and Golf puzzles.`;
+  $("foot").textContent = `${SPORTS[k].label} stats from ${SPORTS[k].src}, current to the ${D.built.slice(0, 4)} data update. ${!hasEras(k) ? "League numbers start in 2012–13." : ERA === "modern" ? "Modern era: players from the 2010s and 2020s." : "All-time: players since 1980."} ${D.journeyman.length} days of Journey, Quads, Digits, Flip, Pinpoint and Stack puzzles.`;
 }
 /* ---- keep installed home-screen apps up to date: phones can hold an old copy of the page for a long time ---- */
 async function checkUpdate() {
@@ -2313,12 +2515,12 @@ function render() {
 async function route() {
   let h = location.hash.slice(1);
   let sport = store.get("sa2:sport", "nba"), game = "home";
-  const OLD = { journeyman: "journey", links: "quads", "knecht-4": "quads", "stat-line": "digits", "higher-lower": "flip" };   // old names still open the right game
+  const OLD = { journeyman: "journey", links: "quads", "knecht-4": "quads", "stat-line": "digits", "higher-lower": "flip", golf: "pinpoint" };   // old names still open the right game
   if (OLD[h]) h = OLD[h];
   if (GAMES[h]) game = h;                                  // old links like #journeyman
   else {
     const m = h.match(/^(nba|nfl|nhl|mlb|soccer)(?:-(.+))?$/);
-    if (m) { sport = m[1]; const g2 = OLD[m[2]] || m[2]; game = GAMES[g2] ? g2 : "home"; }
+    if (m) { sport = m[1]; const g2 = OLD[m[2]] || m[2]; game = GAMES[g2] ? g2 : "home"; if (OLD[m[2]]) history.replaceState(null, "", `#${sport}-${g2}`); }
   }
   if (!SPORTS[sport]) sport = "nba";
   const token = ++loadToken;

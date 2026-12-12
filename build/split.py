@@ -17,11 +17,11 @@ for s in sorted(sets):
     D = json.load(open(os.path.join(ROOT, f"{s}.json"), encoding="utf-8"))
     H = json.load(open(os.path.join(ROOT, f"hl-{s}.json"), encoding="utf-8"))
     n = len(D["journeyman"])
-    assert len(D["statline"]) == n == len(D["knecht"]) == len(H["days"]) == len(D["golf"]), s
-    core = {k: v for k, v in D.items() if k not in ("journeyman", "statline", "knecht", "golf")}
+    assert len(D["statline"]) == n == len(D["knecht"]) == len(H["days"]) == len(D["golf"]) == len(D["stack"]), s
+    core = {k: v for k, v in D.items() if k not in ("journeyman", "statline", "knecht", "golf", "stack")}
     core.update(n=n, chunk=CHUNK, hlPractice=H.get("practice"))
     dump(core, f"{s}.core.json")
     for k in range(0, n, CHUNK):
         dump({"start": k, "journeyman": D["journeyman"][k:k + CHUNK], "statline": D["statline"][k:k + CHUNK],
-              "knecht": D["knecht"][k:k + CHUNK], "hl": H["days"][k:k + CHUNK], "golf": D["golf"][k:k + CHUNK]}, f"{s}.d{k // CHUNK}.json")
+              "knecht": D["knecht"][k:k + CHUNK], "hl": H["days"][k:k + CHUNK], "golf": D["golf"][k:k + CHUNK], "stack": D["stack"][k:k + CHUNK]}, f"{s}.d{k // CHUNK}.json")
     print(f"{s}: core {os.path.getsize(os.path.join(OUT, s + '.core.json')) // 1024} KB, {-(-n // CHUNK)} chunks")
