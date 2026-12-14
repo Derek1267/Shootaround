@@ -24,12 +24,14 @@ def pid_of(n, label=None):
     return max(ids, key=lambda i: per_game(P[i])["g"])
 
 errs = []
-labels = collections.Counter(); seen_groups = set(); dup_groups = 0; levels = collections.Counter()
+labels = collections.Counter(); retired_days = []; seen_groups = set(); dup_groups = 0; levels = collections.Counter()
 for d, puz in enumerate(D["knecht"] + ([D["practice"]["knecht"]] if "practice" in D else [])):   # practice puzzle checked too
     names = [n for g in puz["groups"] for n in g["p"]]
     if len(set(names)) != 16: errs.append(f"k4 day {d}: duplicate names")
     levels[puz["lvl"]] += 1
     pids, chosen = [], []
+    if any(g["label"] not in cats for g in puz["groups"]):          # an already-played day that uses a link retired since (Centers)
+        retired_days.append(d); continue
     for g in puz["groups"]:
         c = cats[g["label"]]; chosen.append(c); labels[g["label"]] += 1
         for n in g["p"]:

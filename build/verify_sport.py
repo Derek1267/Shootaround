@@ -24,6 +24,8 @@ for sport in sys.argv[1:]:
     errs, seen = [], set()
     for d, pz in enumerate(D["knecht"] + ([D["practice"]["knecht"]] if "practice" in D else [])):   # practice puzzle checked too
         ids, chosen = [], []
+        if any(g["label"] not in cats for g in pz["groups"]):      # an already-played day that uses a link retired since (e.g. Linebackers)
+            retired_days = globals().setdefault("retired_days", []); retired_days.append(d); continue
         for g in pz["groups"]:
             c = cats[g["label"]]; chosen.append(c)
             for n in g["p"]:
@@ -44,7 +46,8 @@ for sport in sys.argv[1:]:
         if j["n"] not in names: errs.append(f"jm {d}: {j['n']} not guessable")
     for d, s in enumerate(D["statline"] + ([D["practice"]["statline"]] if "practice" in D else [])):   # practice puzzle checked too
         if s["n"] not in names: errs.append(f"sl {d}: {s['n']} not guessable")
-    print(f"===== {sport.upper()}: errors {len(errs)}", errs[:10])
+    rd = globals().pop("retired_days", [])
+    print(f"===== {sport.upper()}: errors {len(errs)}", errs[:10], f"| skipped {len(rd)} played days with retired links (days {', '.join(str(x + 1) for x in rd)})" if rd else "")
     print("  SL roles", collections.Counter(s["r"] for s in D["statline"]), "| groups", len(seen))
     for d in (0, 1, 2):
         pz = D["knecht"][d]; print(f"  Knecht day {d+1} ({D['levels'][pz['lvl']]}):")

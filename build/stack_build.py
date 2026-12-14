@@ -4,6 +4,8 @@ Reads the career lists that Pinpoint already stores (golfLists) and writes into 
   stack           one puzzle per day: {lvl, s: list key, n: [five names, most first], o: [the order they're shown in]}
   practice.stack  one medium puzzle, never the same five as a daily one
 
+Lists are Pinpoint's (NBA, NHL and MLB are the real all-time lists), but Stack only picks the era's own players
+(marked p on the list: since 1980, or 1975 for MLB, or the modern era), so nobody from the 1890s turns up.
 Difficulty follows the shared weekday schedule (the same lvl as Quads):
   easy    five players from the top 40 of the list, each at least 10% apart
   medium  top 100, at least 6% apart
@@ -25,6 +27,7 @@ def build(stem):
     path = os.path.join(ROOT, stem + ".json")
     D = json.load(open(path, encoding="utf-8"))
     lists = D["golfLists"]["lists"]
+    global MODERN; MODERN = stem.endswith("-modern")
     keys = list(lists)                               # Pinpoint's order: the main lists first
     weights = [3 if i < 3 else 2 if i < 6 else 1 for i in range(len(keys))]
     levels = [z["lvl"] for z in D["knecht"]]
@@ -36,7 +39,8 @@ def build(stem):
             if key in recent[-2:] and not relax: continue
             L = lists[key]; top, gap = BAND[lvl]; top = min(top, len(L["n"]))
             names = None
-            ok = [j for j in range(top) if L["v"][j] > 0]
+            mine = [j for j in range(len(L["n"])) if L.get("p", [1] * len(L["n"]))[j]]   # only the era's own players (p)
+            ok = [j for j in mine[:top] if L["v"][j] > 0]
             nxt = {}; reach = {}
             for j in reversed(ok):                   # reach[j]: the longest chain that can start at j (greedy is optimal here)
                 k = next((k for k in ok if k > j and L["v"][k] <= L["v"][j] * (1 - gap)), None)

@@ -127,3 +127,8 @@ Lists by sport: NBA points, rebounds, assists, threes, steals, blocks, games, mi
 ## Stack
 
 `stack_build.py <set>… [--keep N]` writes Stack into each set's main file: one puzzle a day (five players and one of Pinpoint's career lists) plus a practice puzzle. Easy days pick from the top 40 of the list with players at least 10% apart, medium the top 100 (6% apart), hard the top 200 (3% apart). There are no ties, a list isn't used two days running, and a player isn't reused within 10 days. The order players are first shown in is shuffled, with at most one already in the right spot. Run `verify_stack.py`, then `split.py`.
+
+## Fairness rules (Dec 14, 2026)
+
+- Pinpoint's NBA, NHL and MLB lists are the real all-time lists, so "#2 in career games" is Robert Parish in either era; the era only decides who the answer can be. NFL (draft picks since 1980) and soccer (since 2012–13) can't make true all-time lists, so they only get "closest to" days and their lists say what they cover. `verify_golf.py` spot-checks real all-time ranks (Parish #2 in games, Ruth #3 in home runs, Gretzky #1 in points).
+- Quads has no position groups where positions are fuzzy: no NBA Centers (the data lists John Collins as F and Al Horford as C-F), no NFL linebackers or defensive ends, no MLB fielding positions, and soccer keeps only Goalkeepers. Grids from Dec 14 on were rebuilt (`requads.py <sport> 22`); the replaced ones are in `build/reserve/quads-before-2026-12-14.json`. The checkers skip already-played days that use a retired link.

@@ -1859,7 +1859,7 @@ const golf = {
   },
   question(plain) {
     const h = this.st.hole, b = s => plain ? s : `<b>${s}</b>`;
-    return h.k === "rank" ? `Who is ${b("#" + h.t)} on this list?` : `Who's closest to ${b(h.t.toLocaleString())}?`;
+    return h.k === "rank" ? `Who is ${b("#" + h.t)} all-time?` : `Who's closest to ${b(h.t.toLocaleString())}?`;   // rank days only use real all-time lists
   },
   share() {
     const st = this.st, h = st.hole, L = this.list();
@@ -1908,7 +1908,7 @@ const golf = {
         <div class="hole">
           <div class="hole-top"><span>${ICON.pin}${h.k === "rank" ? "Find the rank" : "Closest number"}</span><span>${GOLF_MAX} guesses</span></div>
           <p class="hole-q">${this.question()}</p>
-          <div class="hole-list"><b>${esc(L.l)}</b><span>${LG()} · ${esc(G.pool)}${SPORT === "soccer" ? " · league games" : ""}</span></div>
+          <div class="hole-list"><b>${esc(L.l)}</b><span>${LG()} · ${esc(G.pool)}</span></div>
         </div>
         <ol class="scorecard" aria-label="Your guesses">${card}</ol>
         <p class="hole-note">${h.k === "rank" ? "Each guess shows where that player ranks. Aim up or down the list." : "Each guess shows that player's total. Aim for more or fewer."} Green is within 2 spots, yellow within 10.</p>
@@ -2215,13 +2215,13 @@ const HELP = {
     <li>Each day is one spot on a ${LG()} career list. Some days you <b>find the rank</b> ("Who is #50?"), other days the <b>closest number</b> ("Who's closest to 20,000?").</li>
     <li>Type a player and pick from the list. Each guess shows where he ranks and his total, with an arrow telling you which way to aim.</li>
     <li>You get ${GOLF_MAX} guesses. Each one is marked <b>green</b> if it's within 2 spots, <b>yellow</b> within 10, or <b>grey</b> if it's further off. On number days, "spots" means how many players were closer.</li>
-    <li>The first clue is free and each miss opens another. Lists rank players from the era you picked, and the hole says which list it is.</li>
+    <li>The first clue is free and each miss opens another. NBA, NHL and MLB lists are the real all-time lists, with every player ever. The era you pick only decides who the answer can be. NFL and soccer lists say what they cover, and only have "closest to" days.</li>
     <li class="kbd-tip">Keyboard: type a name, use ↑ ↓ to pick, Enter to guess.</li></ul></div>`,
   stack: () => `<h2>${ICON.stack} Stack</h2><div class="how"><ul>
     <li>Each day shows five ${LG()} players and one career list. Put them in order, with the most at the top.</li>
     <li>Drag a player to swap him with another, or tap two players to swap them. On a phone, drag by the dots on the right.</li>
     <li>Press <b>Check order</b>. Players in the right spot turn <b>green</b> and lock in place. You get ${STK_MAX} tries.</li>
-    <li>When you're done, every player's total is shown. Lists rank players from the era you picked.</li>
+    <li>When you're done, every player's total is shown. The five are always from the era you picked.</li>
     <li class="kbd-tip">Keyboard: Tab to a player, ↑ ↓ to move him, or Enter on two players to swap them.</li></ul></div>`
 };
 document.addEventListener("click", e => { if (e.target.closest && e.target.closest("[data-help]")) openHelp(); });
@@ -2331,7 +2331,7 @@ function openCredits() {
     <li>Shootaround is a fan-made project. It is not affiliated with or endorsed by the NBA, NFL, NHL, MLB, MLS, any soccer league or club, or any player. No team logos are used.</li>
   </ul></div>`);
 }
-const BUILD = "20261212-230029";                                       // stamped by build/bump.py; version.json holds the live one
+const BUILD = "20261214-214615";                                       // stamped by build/bump.py; version.json holds the live one
 let current = "home", routedSport = null, homeStagger = false;
 let viewSeq = 0;                                          // bumps each time a page is opened, so open-animations run once
 let loadToken = 0;
@@ -2431,8 +2431,11 @@ async function checkUpdate() {
 function showGame() {
   const v = $("view");
   if (current === "home" || !v) { window.scrollTo(0, 0); return; }
-  const top = v.getBoundingClientRect().top + window.scrollY - 10;
-  window.scrollTo({ top: Math.max(0, top), behavior: "instant" });
+  const top = Math.max(0, v.getBoundingClientRect().top + window.scrollY - 10);
+  // wide screens: the game list sits beside the game, so the page stays put; it only moves up if you'd scrolled past
+  // the game's top (games differ in height, so scrolling every time made the header and list hop up and down)
+  const rail = $("rail"), side = rail && getComputedStyle(rail).display !== "none";
+  window.scrollTo({ top: side ? Math.min(window.scrollY, top) : top, behavior: "instant" });
 }
 
 /* ---- app-feel motion helpers ---- */

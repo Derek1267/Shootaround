@@ -8,10 +8,13 @@ Writes into the puzzle files (<set>.json):
   golf         one hole per day, same length as the other games, difficulty from the shared weekday schedule
   practice.golf  one medium hole that never matches a daily one
 
-Lists rank players from the set's own pool, so the hole always says which list it is:
-  All-time: anyone who played a season since the era start (NBA, NHL 1980; MLB 1975; NFL draft picks since 1980; soccer since 2012–13)
-  Modern:   players whose career midpoint is 2010 or later (the same rule as the rest of the site)
-Careers count in full (Robert Parish's points from 1976 on count, as he played into the 1990s).
+NBA, NHL and MLB lists are the real all-time lists: every player in the data (NBA from 1949–50, NHL from 1917–18,
+MLB from 1871), so "#2 in career games" is Robert Parish whichever era is picked. The era only decides who can be
+the answer (All-time: played a season since 1980, or 1975 for MLB; Modern: career midpoint 2010 or later), and the
+list marks those players (p) so Stack can pick from them too.
+NFL (draft picks since 1980) and soccer (league games since 2012–13) can't make true all-time lists from this data,
+so their lists say what they cover and they only get number holes ("closest to"), never "who is #N".
+NBA holes stay clear of anyone whose first season in the data is 1949–50, as their BAA seasons (1946–49) are missing.
 
   SHOOTAROUND_RAW=... python3 golf_build.py nba|nfl|nhl|mlb|soccer [--era modern] [--keep N]
 --keep N leaves the first N days exactly as they are (for re-runs after days have been published).
@@ -60,10 +63,14 @@ def in_pool(p):
     if ERA == "modern": return (p["from"] + p["to"]) / 2 >= S.MODERN_FROM
     return p["to"] >= CFG["era_from"]
 POOL = [p for p in P.values() if in_pool(p) and p.get("stats")]
-POOL_LABEL = "Modern-era players" if ERA == "modern" else f"Players {SINCE}"
+POOL_IDS = {p["id"] for p in POOL}
+FULL = SPORT in ("nba", "nhl", "mlb")                          # these lists are the real all-time lists
+LISTED = [p for p in P.values() if p.get("stats") and p.get("from")] if FULL else POOL
+if FULL: POOL_LABEL = "All-time list · the answer played in the 2010s or 2020s" if ERA == "modern" else "All-time list"
+else: POOL_LABEL = "Modern-era players" if ERA == "modern" else f"Players {SINCE}"
 
-# names: a name two pool players share gets their years, so every guess is one exact player
-cnt = collections.Counter(p["name"] for p in POOL)
+# names: a name two listed players share gets their years, so every guess is one exact player
+cnt = collections.Counter(p["name"] for p in LISTED)
 def shown(p): return p["name"] if cnt[p["name"]] == 1 else f"{p['name']} ({p['from']}–{p['to']})"
 
 def span(p):
@@ -95,8 +102,9 @@ STATS = {
 }[SPORT]
 LISTS, RANKED = {}, {}
 for key, unit, label, _ in STATS:
-    rows = sorted(((int(p["stats"].get(key) or 0), p) for p in POOL if (p["stats"].get(key) or 0) > 0), key=lambda x: (-x[0], x[1]["name"]))[:LIST_N]
-    LISTS[key] = {"l": label, "u": unit, "n": [shown(p) for _, p in rows], "v": [v for v, _ in rows]}
+    rows = sorted(((int(p["stats"].get(key) or 0), p) for p in LISTED if (p["stats"].get(key) or 0) > 0), key=lambda x: (-x[0], x[1]["name"]))[:LIST_N]
+    LISTS[key] = {"l": label, "u": unit, "n": [shown(p) for _, p in rows], "v": [v for v, _ in rows],
+                  "p": [1 if p["id"] in POOL_IDS else 0 for _, p in rows]}
     RANKED[key] = rows
 def rank_of(key, i):            # competition ranking: ties share a rank (1, 2, 2, 4)
     v = RANKED[key][i][0]; return 1 + sum(1 for x, _ in RANKED[key] if x > v)
@@ -124,7 +132,7 @@ def initials(n): return " ".join(w[0] + "." for w in n.split() if w[0].isalpha()
 def clues(p, key, kind, rank, value, unit):
     nt = len({(s.get("full") or s.get("t")) for s in p["path"]})
     out = [("Position", p["pos_l"]), ("Career", span(p)), ("Started at" if SPORT == "soccer" else "Played most for", team_most(p)), origin(p)]
-    out.append((f"Rank on this list", f"#{rank}") if kind == "value" else (f"His total", f"{value:,} {unit}"))
+    out.append(("All-time rank" if FULL else "Rank on this list", f"#{rank}") if kind == "value" else (f"His total", f"{value:,} {unit}"))
     out.append(("Initials", initials(p["name"])))
     if out[2][1] == "—": out[2] = ("Teams played for", f"{nt} team{'s' if nt != 1 else ''}")
     return [{"l": l, "v": v} for l, v in out]
@@ -140,16 +148,18 @@ def nice(v):                    # a round target near v: 23,456 -> 23,500; 1,234
     return max(step, int(round(v / step) * step)), step
 weights = [w for *_, w in STATS]
 
-def make_hole(rng, lvl, recent, used):
+def make_hole(rng, lvl, recent, used, avoid=()):
     for tries in range(20000):
         relax = tries > 6000                    # rare: let a stat repeat or a player return sooner rather than give up
         key, unit, label, _ = rng.choices(STATS, weights=weights)[0]
         if key in recent[-2:] and not relax: continue
         rows = RANKED[key]
-        lo, hi = RANGE[lvl]; hi = min(hi, len(rows) - 60)
+        mine = [j for j, (_, q) in enumerate(rows) if q["id"] in POOL_IDS]   # difficulty counts the era's own players: easy = its top 20
+        lo, hi = RANGE[lvl]
+        if hi > len(mine) - 5: hi = len(mine) - 5; lo = min(lo, max(2, hi // 2))      # short lists (modern MLB hits): stay inside them
         if hi <= lo: continue
-        kind = rng.choice(["rank", "value"])
-        i = rng.randint(lo, hi) - 1
+        kind = rng.choice(["rank", "value"]) if FULL else "value"
+        i = mine[rng.randint(lo, hi) - 1]
         if kind == "rank":
             v = rows[i][0]
             if sum(1 for x, _ in rows if x == v) > 1: continue              # a tied spot has no single answer
@@ -160,15 +170,21 @@ def make_hole(rng, lvl, recent, used):
             if dist[0][0] == dist[1][0] or dist[0][0] > step: continue      # one clear closest player
             ans_i = dist[0][1]
         p = rows[ans_i][1]
+        if p["id"] not in POOL_IDS: continue                         # the answer is always from the picked era
+        if SPORT == "nba":                                           # stay clear of players missing their BAA seasons
+            edge = [j for j, (_, q) in enumerate(rows) if q.get("from", 9999) <= 1950]
+            if kind == "rank" and any(j <= ans_i + 20 for j in edge): continue
+            if kind == "value" and any(abs(rows[j][0] - target) <= 3 * step for j in edge): continue
         # the same player and list at most once every 180 days, and the same player at most once every 60 (relaxed if stuck)
         gap_list, gap_player = (60, 21) if SPORT == "soccer" else (180, 60)      # soccer has three lists and many tied totals
+        if relax: gap_list //= 2                                     # short lists (modern MLB) need the player-and-list gap halved
         if any(u[0] == p["id"] and u[1] == key and u[3] > len(used) - gap_list for u in used): continue
         if not relax and any(u[2] == p["name"] and u[3] > len(used) - gap_player for u in used): continue
-        if target in (1,): continue
+        if target in (1,) or (key, kind, target) in avoid: continue
         value = rows[ans_i][0]; rank = rank_of(key, ans_i)
         return {"lvl": lvl, "k": kind, "s": key, "t": target, "a": shown(p), "av": value, "ar": rank,
                 "c": clues(p, key, kind, rank, value, unit)}, (p["id"], key, p["name"], len(used))
-    raise SystemExit("could not place a hole")
+    raise SystemExit(f"could not place a hole (level {lvl}, {len(used)} placed)")
 
 rng = random.Random(f"golf:{os.path.basename(FILE)}")
 old = D.get("golf", [])[:A.keep]
@@ -178,11 +194,13 @@ for h in old:
 for i in range(len(old), N):
     h, u = make_hole(rng, levels[i], recent, used); holes.append(h); recent.append(h["s"]); used.append(u)
 daily_keys = {(h["s"], h["k"], h["t"]) for h in holes}
-for seed in range(200):                      # practice: a medium hole that is never one of the daily ones
-    pr, _ = make_hole(random.Random(f"golf-practice:{os.path.basename(FILE)}:{seed}"), (1, 2, 0)[seed // 70], [], used)   # medium first
-    if (pr["s"], pr["k"], pr["t"]) not in daily_keys: break
+pr = None
+for lvl in (1, 2, 0):                        # practice: never a daily hole; medium if it can be, else hard, else easy
+    try: pr, _ = make_hole(random.Random(f"golf-practice:{os.path.basename(FILE)}:{lvl}"), lvl, [], [], daily_keys); break
+    except SystemExit: pass
+if pr is None: raise SystemExit("no practice hole that differs from every daily one")
 
-D["golfLists"] = {"pool": POOL_LABEL, "par": PAR, "strokes": STROKES, "lists": LISTS}
+D["golfLists"] = {"pool": POOL_LABEL, "full": FULL, "par": PAR, "strokes": STROKES, "lists": LISTS}
 D["golf"] = holes
 D.setdefault("practice", {})["golf"] = pr
 json.dump(D, open(FILE, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))

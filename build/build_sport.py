@@ -202,8 +202,7 @@ def catalog(sport, cfg, P, era_ids, retired):
             if l in comp_name: add("lg:" + l, "league", f"Played in {comp_name[l]}", m)
         for n, m in first.items(): add("first:" + n, "name", f"First name {n}", m)
         for n, m in last.items(): add("last:" + n, "name", f"Last name {n}", m)
-        posg = {"Goalkeepers": ("Goalkeeper",), "Centre-backs": ("Centre-Back",), "Full-backs": ("Left-Back", "Right-Back"),
-                "Defensive midfielders": ("Defensive Midfield",), "Wingers": ("Left Winger", "Right Winger"), "Centre-forwards": ("Centre-Forward",)}
+        posg = {"Goalkeepers": ("Goalkeeper",)}          # only clear-cut positions: wingers, forwards and midfielders move around too much to be fair
         for lab, ps in posg.items(): add("pos:" + lab, "pos", lab, [pid for pid, p in E.items() if p["pos"] in ps])
         add("foot:l", "hand", "Left-footed", [pid for pid, p in E.items() if p["hand"].get("foot") == "left"])
         add("ht:tall", "height", "Listed at 1.93 m or taller", [pid for pid, p in E.items() if p["ht"] and p["ht"] >= 193])
@@ -246,8 +245,7 @@ def catalog(sport, cfg, P, era_ids, retired):
         add("pos:te", "pos", "Tight ends", [pid for pid, p in E.items() if p["pos"] == "Tight end"])
         add("pos:rb", "pos", "Running backs", [pid for pid, p in E.items() if p["pos"] == "Running back"])
         add("pos:wr", "pos", "Wide receivers", [pid for pid, p in E.items() if p["pos"] == "Wide receiver"])
-        add("pos:lb", "pos", "Linebackers", [pid for pid, p in E.items() if p["pos"] == "Linebacker"])
-        add("pos:de", "pos", "Defensive ends", [pid for pid, p in E.items() if p["pos"] == "Defensive end"])
+        # no linebacker or defensive-end groups: edge rushers are listed as either
         add("trophy:pb10", "trophy", "10 or more Pro Bowls", [pid for pid, p in E.items() if p["honors"]["probowl"] >= 10])
         add("trophy:ap5", "trophy", "5 or more first-team All-Pro picks", [pid for pid, p in E.items() if p["honors"]["allpro"] >= 5])
         t = lambda p, k: p["tot"].get(k, 0)
@@ -296,11 +294,7 @@ def catalog(sport, cfg, P, era_ids, retired):
             add("ms:" + key, "milestone", lab, [pid for pid, p in E.items() if fn(p, KEY) >= n])
         add("hand:sw", "hand", "Switch hitters", [pid for pid, p in E.items() if p["hand"].get("bats") == "B"])
         add("hand:lhp", "hand", "Left-handed pitchers", [pid for pid, p in E.items() if p["role"] == "pit" and p["hand"].get("throws") == "L"])
-        add("pos:c", "pos", "Catchers", [pid for pid, p in E.items() if p["pos"] == "Catcher"])
-        add("pos:ss", "pos", "Shortstops", [pid for pid, p in E.items() if p["pos"] == "Shortstop"])
-        add("pos:1b", "pos", "First basemen", [pid for pid, p in E.items() if p["pos"] == "First base"])
-        add("pos:2b", "pos", "Second basemen", [pid for pid, p in E.items() if p["pos"] == "Second base"])
-        add("pos:3b", "pos", "Third basemen", [pid for pid, p in E.items() if p["pos"] == "Third base"])
+        # no fielding-position groups: players move around the diamond (shortstop to third, catcher to first) too often to be fair
         add("ht:tall", "height", "Listed at 6'7\" or taller", [pid for pid, p in E.items() if p["ht"] and p["ht"] >= 79])
         add("ht:short", "height", "Listed at 5'8\" or shorter", [pid for pid, p in E.items() if p["ht"] and p["ht"] <= 68])
     return cats

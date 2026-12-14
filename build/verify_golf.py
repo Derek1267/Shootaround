@@ -4,6 +4,8 @@
   value hole: the answer is the single closest player to the target
   clues:      never name the answer; a value hole never shows the answer's own total
   practice:   never the same hole as a daily one
+  all-time:   NBA, NHL and MLB lists match real all-time lists (spot checks below); NFL and soccer have no "who is #N" holes;
+              the answer is always a player from the set's era (marked p on the list)
 Run: python3 verify_golf.py   (exit code 1 on any problem)
 """
 import json, glob, os, sys
@@ -16,6 +18,13 @@ for f in sorted(glob.glob(os.path.join(ROOT, "*.json"))):
     if "golf" not in D: print(f"{name}: no golf"); bad += 1; continue
     L, holes = D["golfLists"]["lists"], D["golf"]
     errs = []
+    full = D["golfLists"].get("full")
+    ANCHORS = {"nba": [("g", 2, "Robert Parish"), ("pts", 2, "Kareem Abdul-Jabbar")], "nhl": [("p", 1, "Wayne Gretzky")],
+               "mlb": [("hr", 3, "Babe Ruth"), ("hr", 2, "Hank Aaron")]}
+    for key, at, who in ANCHORS.get(name.split("-")[0].split(".")[0], []):
+        n = L[key]["n"]
+        if len(n) < at or n[at - 1] != who: errs.append(f"{L[key]['l']}: #{at} should be {who}, is {n[at - 1] if len(n) >= at else '-'}")
+    if name.startswith("nba") and "Wilt Chamberlain" not in L["pts"]["n"]: errs.append("career points is missing Wilt Chamberlain")
     if len(holes) != len(D["journeyman"]): errs.append(f"{len(holes)} holes for {len(D['journeyman'])} days")
     for lst in L.values():
         if any(lst["v"][i] < lst["v"][i + 1] for i in range(len(lst["v"]) - 1)): errs.append(f"{lst['l']} not sorted")
@@ -26,6 +35,8 @@ for f in sorted(glob.glob(os.path.join(ROOT, "*.json"))):
         lst = L[h["s"]]; v = lst["v"]
         if h["a"] not in lst["n"]: errs.append(f"{tag}: answer not on list"); continue
         j = lst["n"].index(h["a"])
+        if not full and h["k"] == "rank": errs.append(f"{tag}: rank hole on a list that isn't all-time")
+        if not lst.get("p", [1] * len(lst["n"]))[j]: errs.append(f"{tag}: {h['a']} isn't from this era")
         rank = 1 + sum(1 for x in v if x > v[j])
         if h["k"] == "rank":
             if rank != h["t"]: errs.append(f"{tag}: {h['a']} is #{rank}, hole says #{h['t']}")

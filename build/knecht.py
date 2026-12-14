@@ -53,7 +53,7 @@ def build_catalog(P):
         add(f"milestone:{k}", "milestone", label, [pid for pid in era if t(pid, k) >= n])
 
     # more kinds of links, so grids aren't mostly teams, colleges and draft spots
-    add("pos:c", "pos", "Centers", [pid for pid, p in era.items() if p["pos"] == "C"])
+    # no position groups: the data lists positions too loosely (John Collins is "F", Al Horford "C-F"), so "Centers" can't be fair
     add("hof", "hof", "Hall of Famers", [pid for pid, p in era.items() if p["hof"]])
     add("trophy:allnba5", "trophy", "5 or more All-NBA selections", [pid for pid, p in era.items() if p["allnba"] >= 5])
     add("trophy:alldef5", "trophy", "5 or more All-Defensive selections", [pid for pid, p in era.items() if p["alldef"] >= 5])
