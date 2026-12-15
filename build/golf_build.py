@@ -63,6 +63,8 @@ def in_pool(p):
     if ERA == "modern": return (p["from"] + p["to"]) / 2 >= S.MODERN_FROM
     return p["to"] >= CFG["era_from"]
 POOL = [p for p in P.values() if in_pool(p) and p.get("stats")]
+# era "mix" (the one set the site uses): the all-time pool, with answers from modern players 85% of the time
+MODERN_IDS = {p["id"] for p in POOL if (p["from"] + p["to"]) / 2 >= S.MODERN_FROM} if ERA == "mix" else None
 POOL_IDS = {p["id"] for p in POOL}
 FULL = SPORT in ("nba", "nhl", "mlb")                          # these lists are the real all-time lists
 LISTED = [p for p in P.values() if p.get("stats") and p.get("from")] if FULL else POOL
@@ -105,6 +107,7 @@ for key, unit, label, _ in STATS:
     rows = sorted(((int(p["stats"].get(key) or 0), p) for p in LISTED if (p["stats"].get(key) or 0) > 0), key=lambda x: (-x[0], x[1]["name"]))[:LIST_N]
     LISTS[key] = {"l": label, "u": unit, "n": [shown(p) for _, p in rows], "v": [v for v, _ in rows],
                   "p": [1 if p["id"] in POOL_IDS else 0 for _, p in rows]}
+    if MODERN_IDS is not None: LISTS[key]["m"] = [1 if p["id"] in MODERN_IDS else 0 for _, p in rows]   # mix: modern players, for Stack
     RANKED[key] = rows
 def rank_of(key, i):            # competition ranking: ties share a rank (1, 2, 2, 4)
     v = RANKED[key][i][0]; return 1 + sum(1 for x, _ in RANKED[key] if x > v)
@@ -148,13 +151,16 @@ def nice(v):                    # a round target near v: 23,456 -> 23,500; 1,234
     return max(step, int(round(v / step) * step)), step
 weights = [w for *_, w in STATS]
 
-def make_hole(rng, lvl, recent, used, avoid=()):
+def make_hole(rng, lvl, recent, used, avoid=(), modern=True):
     for tries in range(20000):
         relax = tries > 6000                    # rare: let a stat repeat or a player return sooner rather than give up
         key, unit, label, _ = rng.choices(STATS, weights=weights)[0]
         if key in recent[-2:] and not relax: continue
         rows = RANKED[key]
-        mine = [j for j, (_, q) in enumerate(rows) if q["id"] in POOL_IDS]   # difficulty counts the era's own players: easy = its top 20
+        want = POOL_IDS
+        if MODERN_IDS is not None:                                   # mix: pick the kind of player first, 85 / 15
+            want = MODERN_IDS if (modern or relax) else POOL_IDS - MODERN_IDS    # chosen once per day (see below)
+        mine = [j for j, (_, q) in enumerate(rows) if q["id"] in want]   # difficulty counts that group's own players: easy = its top 20
         lo, hi = RANGE[lvl]
         if hi > len(mine) - 5: hi = len(mine) - 5; lo = min(lo, max(2, hi // 2))      # short lists (modern MLB hits): stay inside them
         if hi <= lo: continue
@@ -170,7 +176,7 @@ def make_hole(rng, lvl, recent, used, avoid=()):
             if dist[0][0] == dist[1][0] or dist[0][0] > step: continue      # one clear closest player
             ans_i = dist[0][1]
         p = rows[ans_i][1]
-        if p["id"] not in POOL_IDS: continue                         # the answer is always from the picked era
+        if p["id"] not in want: continue                         # the answer is always from the picked era
         if SPORT == "nba":                                           # stay clear of players missing their BAA seasons
             edge = [j for j, (_, q) in enumerate(rows) if q.get("from", 9999) <= 1950]
             if kind == "rank" and any(j <= ans_i + 20 for j in edge): continue
@@ -192,7 +198,7 @@ holes, recent, used = list(old), [h["s"] for h in old], []
 for h in old:
     j = LISTS[h["s"]]["n"].index(h["a"]); used.append((RANKED[h["s"]][j][1]["id"], h["s"], RANKED[h["s"]][j][1]["name"], len(used)))
 for i in range(len(old), N):
-    h, u = make_hole(rng, levels[i], recent, used); holes.append(h); recent.append(h["s"]); used.append(u)
+    h, u = make_hole(rng, levels[i], recent, used, modern=rng.random() < .85); holes.append(h); recent.append(h["s"]); used.append(u)
 daily_keys = {(h["s"], h["k"], h["t"]) for h in holes}
 pr = None
 for lvl in (1, 2, 0):                        # practice: never a daily hole; medium if it can be, else hard, else easy

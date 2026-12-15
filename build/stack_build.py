@@ -32,14 +32,17 @@ def build(stem):
     weights = [3 if i < 3 else 2 if i < 6 else 1 for i in range(len(keys))]
     levels = [z["lvl"] for z in D["knecht"]]
 
-    def make(rng, lvl, recent, used, avoid=()):
+    def make(rng, lvl, recent, used, avoid=(), modern=True):
         for tries in range(4000):
             relax = tries > 1500
             key = rng.choices(keys, weights=weights)[0]
             if key in recent[-2:] and not relax: continue
             L = lists[key]; top, gap = BAND[lvl]; top = min(top, len(L["n"]))
             names = None
-            mine = [j for j in range(len(L["n"])) if L.get("p", [1] * len(L["n"]))[j]]   # only the era's own players (p)
+            pf, mf = L.get("p", [1] * len(L["n"])), L.get("m")
+            if mf is not None:                       # the mixed set: five modern players 85% of the time, five older ones otherwise
+                mine = [j for j in range(len(L["n"])) if pf[j] and mf[j] == (1 if modern else 0)]
+            else: mine = [j for j in range(len(L["n"])) if pf[j]]   # only the era's own players (p)
             ok = [j for j in mine[:top] if L["v"][j] > 0]
             nxt = {}; reach = {}
             for j in reversed(ok):                   # reach[j]: the longest chain that can start at j (greedy is optimal here)
@@ -69,7 +72,7 @@ def build(stem):
     for d in old: used_at.append(set(d["n"]))
     for i in range(len(old), len(levels)):
         used = set().union(*used_at[-10:]) if used_at else set()
-        d = make(rng, levels[i], recent, used)
+        d = make(rng, levels[i], recent, used, modern=rng.random() < .85)
         days.append(d); recent.append(d["s"]); used_at.append(set(d["n"]))
     daily = {frozenset(d["n"]) for d in days}
     D["stack"] = days

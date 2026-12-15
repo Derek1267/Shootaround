@@ -28,7 +28,7 @@
 
 Each sport has its own set of all six games, its own streaks, an archive of past days and a spoiler-free result to share.
 
-**Modern or All-time:** pick Modern for players from the 2010s and 2020s, or All-time to go back to 1980. Each era has its own daily puzzles and streaks. (Soccer has one set, since its data starts in 2012–13.)
+**Players:** each sport has one set of puzzles, mostly players from the 2010s and 2020s, with older players about one day in seven. (Soccer's data starts in 2012–13.)
 
 ## How it's built
 

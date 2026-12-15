@@ -13,7 +13,7 @@ P = load()
 if SUFFIX == "-modern":                       # mirror build.py: the modern catalog is built from modern players only
     P = {k: v for k, v in P.items() if (v["from"] + v["to"]) / 2 >= 2010}
 cats = {c["label"]: c for c in build_catalog(P)}
-D = json.load(open(_os.path.join(OUT, f"nba{SUFFIX}.json"), encoding="utf-8"))
+D = json.load(open(_e.environ.get("SHOOTAROUND_FILE") or _os.path.join(OUT, f"nba{SUFFIX}.json"), encoding="utf-8"))   # SHOOTAROUND_FILE: check another file (the merged set) against this era
 byname = collections.defaultdict(list)
 for pid, p in P.items():
     if p["from"] >= 1980: byname[p["name"]].append(pid)

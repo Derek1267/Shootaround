@@ -12,6 +12,8 @@ CHUNK = 50
 os.makedirs(OUT, exist_ok=True)
 for f in glob.glob(os.path.join(OUT, "*.json")): os.remove(f)
 sets = [os.path.basename(p)[:-5] for p in glob.glob(os.path.join(ROOT, "*.json")) if not os.path.basename(p).startswith("hl-") and os.path.exists(os.path.join(ROOT, "hl-" + os.path.basename(p)))]
+# the site loads one set per sport: soccer, and the merged <sport>-mix sets (merge_eras.py); the era sets are only sources
+sets = [x for x in sets if x == "soccer" or x.endswith("-mix")]
 dump = lambda obj, name: json.dump(obj, open(os.path.join(OUT, name), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 for s in sorted(sets):
     D = json.load(open(os.path.join(ROOT, f"{s}.json"), encoding="utf-8"))

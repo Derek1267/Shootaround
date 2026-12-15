@@ -30,7 +30,8 @@ python3 -m http.server 8000
 | `index.html` | The whole site: layout, styles and game logic |
 | `nba.json`, `nfl.json`, `nhl.json`, `mlb.json`, `soccer.json` | 500 days of Journey, Quads, Digits, Pinpoint and Stack per sport, plus the player lists for guessing and Pinpoint's career lists |
 | `hl-nba.json`, `hl-nfl.json`, `hl-nhl.json`, `hl-mlb.json`, `hl-soccer.json` | 500 days of Flip per sport (5 questions a day) |
-| `*-modern.json` | The same four kinds of file for the Modern era |
+| `*-modern.json` | The same four kinds of file for the Modern era (a source for the merged set) |
+| `*-mix.json` | The one set per sport the site loads: Modern, with older players mixed in (`merge_eras.py`) |
 | `data/` | Split copies of the puzzle files that the site loads (made by `split.py`) |
 | `play/<game>/` | Small pages with each game's own link preview; shared links point here and open the game |
 | `logo.svg` | The logo, also used as the browser tab icon |
@@ -132,3 +133,19 @@ Lists by sport: NBA points, rebounds, assists, threes, steals, blocks, games, mi
 
 - Pinpoint's NBA, NHL and MLB lists are the real all-time lists, so "#2 in career games" is Robert Parish in either era; the era only decides who the answer can be. NFL (draft picks since 1980) and soccer (since 2012–13) can't make true all-time lists, so they only get "closest to" days and their lists say what they cover. `verify_golf.py` spot-checks real all-time ranks (Parish #2 in games, Ruth #3 in home runs, Gretzky #1 in points).
 - Quads has no position groups where positions are fuzzy: no NBA Centers (the data lists John Collins as F and Al Horford as C-F), no NFL linebackers or defensive ends, no MLB fielding positions, and soccer keeps only Goalkeepers. Grids from Dec 14 on were rebuilt (`requads.py <sport> 22`); the replaced ones are in `build/reserve/quads-before-2026-12-14.json`. The checkers skip already-played days that use a retired link.
+
+## One set per sport (Dec 14, 2026)
+
+The site no longer has a Modern / All-time switch. For NBA, NFL, NHL and MLB it loads `<sport>-mix.json`: mostly modern players, with older players about 15% of the time. Both eras are still built as before and act as sources. Saves keep the old Modern storage keys, so streaks carry over.
+
+```bash
+python3 merge_eras.py --keep 23                         # Journey, Digits, Quads, Flip from the two eras
+for s in nba nfl nhl mlb; do python3 golf_build.py $s --era mix --keep 23; done
+python3 stack_build.py nba-mix nfl-mix nhl-mix mlb-mix --keep 23
+python3 merge_eras.py --finish                          # played Pinpoint/Stack days keep the lists they were played on
+SHOOTAROUND_ERA=all SHOOTAROUND_FILE=../nba-mix.json python3 verify.py
+SHOOTAROUND_ERA=all SHOOTAROUND_FILE='../{sport}-mix.json' python3 verify_sport.py nfl nhl mlb
+python3 verify_golf.py && python3 verify_stack.py && python3 split.py      # split.py only writes soccer and the -mix sets
+```
+
+Days 1–23 are exactly the Modern puzzles. If a Quads check finds a merged grid with a second answer, re-run with `--swap-quads "nba:78,145"` (1-based days) to use the All-time grid on those days.

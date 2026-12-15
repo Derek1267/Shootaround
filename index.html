@@ -746,10 +746,12 @@ const SPORTS = {
             cap: "League totals since 2012–13, in the top-flight leagues the data covers. Caps and international goals are for the whole career." }
 };
 let SPORT = "nba";
-let ERA = "modern";                                        // "modern" (careers centred on 2010 or later) or "all" (all-time); each has its own daily puzzles
-const ERAS = { modern: { label: "Modern", tip: "Players from the 2010s and 2020s" }, all: { label: "All-time", tip: "Everyone since 1980" } };
-const hasEras = k => !SPORTS[k] || SPORTS[k].eras !== false;   // soccer has one set: its data starts in 2012-13
-const ek = k => k + (ERA === "modern" && hasEras(k) ? "-modern" : "");   // storage/cache key: all-time keeps the original keys
+// One puzzle set per sport: mostly players from the 2010s and 2020s, with older players now and then (build/merge_eras.py).
+// There used to be a Modern / All-time switch; saves keep the Modern keys so streaks and history carry over.
+const ERA = "modern";
+const hasEras = k => !SPORTS[k] || SPORTS[k].eras !== false;   // soccer always had one set: its data starts in 2012-13
+const ek = k => k + (hasEras(k) ? "-modern" : "");            // storage key
+const dk = k => k + (hasEras(k) ? "-mix" : "");               // data file: data/<sport>-mix.*
 /* ---- Settings for your GitHub copy: change these two lines to match your repo ---- */
 const GITHUB_REPO = "Derek1267/Shootaround";                       // where "Report a problem" opens an issue
 const SITE_URL = "https://derek1267.github.io/Shootaround/";       // the link added to shared results
@@ -916,7 +918,7 @@ function myScoreFor(gameId, dayNum) {
 function openCompare() {
   openSheet("Compare with a friend", `<h2>${ICON.users} Compare with a friend</h2>
     <p class="panel-note" style="margin-bottom:10px">Paste the result a friend shared with you (one game or several). Nothing is sent anywhere.</p>
-    <textarea id="cmp-in" rows="6" placeholder="Shootaround NBA Modern · Quads #6&#10;🟨🟨🟨🟨&#10;…" aria-label="Your friend's shared result"></textarea>
+    <textarea id="cmp-in" rows="6" placeholder="Shootaround NBA · Quads #6&#10;🟨🟨🟨🟨&#10;…" aria-label="Your friend's shared result"></textarea>
     <div id="cmp-out" aria-live="polite"></div>`);
   const run = () => {
     const got = parseShared($("cmp-in").value);
@@ -1541,7 +1543,7 @@ const NBA_SPEC = {
 };
 const spec = () => D.spec || NBA_SPEC;
 const LG = () => SPORTS[SPORT].label;
-const LGE = () => hasEras(SPORT) ? `${LG()} ${ERAS[ERA].label}` : LG();
+const LGE = () => LG();
 const sl = {
   st: null, store: "statline", fresh: -1,
   loadDaily() { this.loadAt(day.index, "daily"); },
@@ -2215,13 +2217,13 @@ const HELP = {
     <li>Each day is one spot on a ${LG()} career list. Some days you <b>find the rank</b> ("Who is #50?"), other days the <b>closest number</b> ("Who's closest to 20,000?").</li>
     <li>Type a player and pick from the list. Each guess shows where he ranks and his total, with an arrow telling you which way to aim.</li>
     <li>You get ${GOLF_MAX} guesses. Each one is marked <b>green</b> if it's within 2 spots, <b>yellow</b> within 10, or <b>grey</b> if it's further off. On number days, "spots" means how many players were closer.</li>
-    <li>The first clue is free and each miss opens another. NBA, NHL and MLB lists are the real all-time lists, with every player ever. The era you pick only decides who the answer can be. NFL and soccer lists say what they cover, and only have "closest to" days.</li>
+    <li>The first clue is free and each miss opens another. NBA, NHL and MLB lists are the real all-time lists, with every player ever. Most days the answer played in the 2010s or 2020s; now and then it's an older player. NFL and soccer lists say what they cover, and only have "closest to" days.</li>
     <li class="kbd-tip">Keyboard: type a name, use ↑ ↓ to pick, Enter to guess.</li></ul></div>`,
   stack: () => `<h2>${ICON.stack} Stack</h2><div class="how"><ul>
     <li>Each day shows five ${LG()} players and one career list. Put them in order, with the most at the top.</li>
     <li>Drag a player to swap him with another, or tap two players to swap them. On a phone, drag by the dots on the right.</li>
     <li>Press <b>Check order</b>. Players in the right spot turn <b>green</b> and lock in place. You get ${STK_MAX} tries.</li>
-    <li>When you're done, every player's total is shown. The five are always from the era you picked.</li>
+    <li>When you're done, every player's total is shown. Most days the five played in the 2010s or 2020s; now and then they're older players.</li>
     <li class="kbd-tip">Keyboard: Tab to a player, ↑ ↓ to move him, or Enter on two players to swap them.</li></ul></div>`
 };
 document.addEventListener("click", e => { if (e.target.closest && e.target.closest("[data-help]")) openHelp(); });
@@ -2232,7 +2234,7 @@ function openHelp() {
       <li>Switch sports with the tabs at the top. Each sport and game keeps its own streak.</li>
       <li>Hop between games with the bar at the bottom (on a computer, the list beside the game), or swipe left and right on a phone. The moon button switches to dark mode.</li>
       <li>After a game, copy your result or share it as an image, and paste a friend's result into <b>Compare</b> to see how you stack up. Finish all six games in a day to build an all-four streak.</li>
-      <li><b>Modern</b> or <b>All-time</b>: Modern uses players from the 2010s and 2020s; All-time goes back to 1980. Each has its own daily puzzles and streaks.</li>
+      <li>Most puzzles use players from the 2010s and 2020s; about one day in seven brings in older players.</li>
       <li>Each game has one practice round for warming up: a medium puzzle, separate from the daily ones. You can redo it as often as you like, and it doesn't touch your stats.</li>
       <li>New puzzles arrive at midnight, your time.</li></ul></div>`;
   openSheet("How to play", body + `<div class="row-actions" style="margin-top:14px"><button class="primary" type="button" data-close>${ICON.play}Let's play</button></div>`);
@@ -2245,7 +2247,7 @@ function openStats(sel) {
     const s = getStatsFor(ek(sel), GAMES[g].obj.store), pct = s.played ? Math.round(s.wins / s.played * 100) + "%" : "—";
     return `<tr><td><span style="color:${GAMES[g].color}">${ICON[GAME_ICON[g]]}</span> ${GAMES[g].title}</td><td>${s.played}</td><td>${pct}</td><td>${s.streak}</td><td>${s.best}</td></tr>`;
   }).join("");
-  openSheet("Your stats", `<h2>${ICON.stats} Your stats <span class="muted" style="font-size:.6em">${ERAS[ERA].label}</span></h2>
+  openSheet("Your stats", `<h2>${ICON.stats} Your stats</h2>
     <div class="sports stat-tabs" role="group" aria-label="Sport">${tabs}</div>
     <table class="stat-table"><thead><tr><th>Game</th><th>Played</th><th>Win</th><th>Streak</th><th>Best</th></tr></thead><tbody>${rows}</tbody></table>
     ${(() => { const a = store.get(`sa2:${ek(sel)}:allfour`, { streak: 0, best: 0, days: 0, last: null }); const cur = a.last === day.index || a.last === day.index - 1 ? a.streak : 0;
@@ -2267,7 +2269,7 @@ function puzzleKey(storeName, i, mode) {
   return mode === "daily" ? `sa2:${ek(SPORT)}:${storeName}:day:${day.key}` : `sa2:${ek(SPORT)}:${storeName}:arch:${i}`;
 }
 function shareURL() {                                     // per-game pages carry their own link preview, then open the game
-  return GAMES[current] ? `${SITE_URL}play/${current}/?era=${ERA}#${SPORT}` : `${SITE_URL}?era=${ERA}#${SPORT}`;
+  return GAMES[current] ? `${SITE_URL}play/${current}/#${SPORT}` : `${SITE_URL}#${SPORT}`;
 }
 function reportURL(st) {
   const g = GAMES[current], ans = st.puzzle ? st.puzzle.n : st.ans ? st.ans.n : null;
@@ -2276,7 +2278,7 @@ function reportURL(st) {
   const extra = g && current === "quads" ? k4.groups().map(x => `- ${x.label}: ${x.p.join(", ")}`).join("\n")
     : current === "flip" ? st.qs.map((q, i) => `${i + 1}. ${q.s}: ${q.a.n} (${q.a.c}) ${FMT[q.f](q.a.v)} vs ${q.b.n} (${q.b.c}) ${FMT[q.f](q.b.v)}`).join("\n")
     : `Answer: ${ans}`;
-  const body = `**Sport:** ${LG()}\n**Era:** ${ERAS[ERA].label}\n**Game:** ${g ? g.title : ""}\n**Puzzle:** ${day_}\n\n${extra}\n\n**What's wrong?**\n`;
+  const body = `**Sport:** ${LG()}\n**Game:** ${g ? g.title : ""}\n**Puzzle:** ${day_}\n\n${extra}\n\n**What's wrong?**\n`;
   return `https://github.com/${GITHUB_REPO}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
 }
 function openArchive(gameId, obj) {
@@ -2331,7 +2333,7 @@ function openCredits() {
     <li>Shootaround is a fan-made project. It is not affiliated with or endorsed by the NBA, NFL, NHL, MLB, MLS, any soccer league or club, or any player. No team logos are used.</li>
   </ul></div>`);
 }
-const BUILD = "20261214-214615";                                       // stamped by build/bump.py; version.json holds the live one
+const BUILD = "20261215-004910";                                       // stamped by build/bump.py; version.json holds the live one
 let current = "home", routedSport = null, homeStagger = false;
 let viewSeq = 0;                                          // bumps each time a page is opened, so open-animations run once
 let loadToken = 0;
@@ -2356,8 +2358,7 @@ function ensureDay(d, i) {                                // make sure day i of 
   return d._loading[k];
 }
 function loadSport(k, era = ERA) {
-  if (!hasEras(k)) era = "all";
-  const key = k + (era === "modern" ? "-modern" : "");
+  const key = dk(k);
   if (CACHE[key]) return ensureDay(CACHE[key], day.index).then(() => CACHE[key]);
   if (!LOADING[key]) {
     const finish = d => { d._players = new Map(); d.players.forEach(p => { if (!d._players.has(p.n)) d._players.set(p.n, p); }); d._era = era; return d; };
@@ -2380,23 +2381,9 @@ function loadSport(k, era = ERA) {
   return LOADING[key];
 }
 function prefetchSports() {                               // after the first page is up, quietly load the other sports in this era
-  const era = ERA, rest = Object.keys(SPORTS).filter(k => !CACHE[k + (era === "modern" && hasEras(k) ? "-modern" : "")]);
-  const next = () => { const k = rest.shift(); if (k && era === ERA) loadSport(k, era).catch(() => {}).then(() => setTimeout(next, 50)); };
+  const rest = Object.keys(SPORTS).filter(k => !CACHE[dk(k)]);
+  const next = () => { const k = rest.shift(); if (k) loadSport(k).catch(() => {}).then(() => setTimeout(next, 50)); };
   (window.requestIdleCallback || (f => setTimeout(f, 800)))(next);
-}
-async function setEra(e) {
-  if (!ERAS[e] || e === ERA) return;
-  ERA = e; store.set("sa2:era", e);
-  if (!hasEras(SPORT)) { render(); return; }
-  const token = ++loadToken;
-  try { await useSport(SPORT, token); } catch (err) { $("view").innerHTML = `<p class="loading">Couldn't load the ${ERAS[e].label} puzzles. Refresh the page to try again.</p>`; return; }
-  if (token !== loadToken) return;
-  viewSeq++; render(); prefetchSports();
-}
-function eraSwitch() {
-  if (!hasEras(SPORT)) return `<span class="era-note" title="The soccer data starts in the 2012–13 season">Since 2012–13</span>`;
-  return `<span class="era" role="group" aria-label="Era">${Object.entries(ERAS).map(([k, e]) =>
-    `<button type="button" data-era="${k}" class="${k === ERA ? "on" : ""}" aria-pressed="${k === ERA}" title="${e.tip}">${e.label}</button>`).join("")}</span>`;
 }
 async function useSport(k, token) {
   let d = CACHE[ek(k)];
@@ -2410,9 +2397,9 @@ async function useSport(k, token) {
   D = d;
   SPORT = k; PLAYERS = D._players; NAMES = [...PLAYERS.keys()];
   const [y, mo, da] = D.epoch.split("-").map(Number); EPOCH = Date.UTC(y, mo - 1, da); day = today();
-  GAME_ORDER.forEach(g => { GAMES[g].obj.st = null; });      // every game, Pinpoint included, reloads for the new sport or era
+  GAME_ORDER.forEach(g => { GAMES[g].obj.st = null; });      // every game, Pinpoint included, reloads for the new sport
   store.set("sa2:sport", k);
-  $("foot").textContent = `${SPORTS[k].label} stats from ${SPORTS[k].src}, current to the ${D.built.slice(0, 4)} data update. ${!hasEras(k) ? "League numbers start in 2012–13." : ERA === "modern" ? "Modern era: players from the 2010s and 2020s." : "All-time: players since 1980."} ${D.journeyman.length} days of Journey, Quads, Digits, Flip, Pinpoint and Stack puzzles.`;
+  $("foot").textContent = `${SPORTS[k].label} stats from ${SPORTS[k].src}, current to the ${D.built.slice(0, 4)} data update. ${!hasEras(k) ? "League numbers start in 2012–13." : "Mostly players from the 2010s and 2020s, with older players now and then."} ${D.journeyman.length} days of Journey, Quads, Digits, Flip, Pinpoint and Stack puzzles.`;
 }
 /* ---- keep installed home-screen apps up to date: phones can hold an old copy of the page for a long time ---- */
 async function checkUpdate() {
@@ -2508,8 +2495,7 @@ function setTheme(t) {                                    // "light", "dark" or 
 function render() {
   const root = $("view");
   $("sportbar").innerHTML = sportTabs();
-  $("meta").innerHTML = `<span><strong>${LG()} · Day ${day.index + 1}</strong> · ${day.label}</span>${eraSwitch()}`;
-  document.querySelectorAll("#meta [data-era]").forEach(b => b.addEventListener("click", () => setEra(b.dataset.era)));
+  $("meta").innerHTML = `<span><strong>${LG()} · Day ${day.index + 1}</strong> · ${day.label}</span>`;
   const g = GAMES[current];
   if (g) g.obj.render(root); else renderHome(root);
   renderNav();
@@ -2571,9 +2557,6 @@ function start() {
   $("btn-settings").addEventListener("click", openSettings);
   $("btn-credits").addEventListener("click", openCredits);
   if (store.get("sa2:cb", false)) document.documentElement.classList.add("cb");
-  const qe = new URLSearchParams(location.search).get("era");
-  ERA = ERAS[qe] ? qe : (ERAS[store.get("sa2:era", "")] ? store.get("sa2:era", "") : "modern");
-  if (ERAS[qe]) store.set("sa2:era", qe);
   $("btn-help").addEventListener("click", openHelp);
   $("btn-stats").addEventListener("click", openStats);
   window.addEventListener("hashchange", route);
