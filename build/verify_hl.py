@@ -3,7 +3,7 @@ SUFFIX = "" if _e.environ.get("SHOOTAROUND_ERA", "all") == "all" else "-" + _e.e
 import json, collections, sys, os
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-OUT = os.path.join(HERE, "..")
+OUT = os.path.join(HERE, "sets")
 import common, hl_build as H
 errs = []
 for sport in ["nba", "nfl", "nhl", "mlb"] + ([] if SUFFIX else ["soccer"]):   # soccer has one set (no Modern file)

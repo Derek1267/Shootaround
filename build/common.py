@@ -1,7 +1,7 @@
 import os as _os
 HERE = _os.path.dirname(_os.path.abspath(__file__))
 RAW = _os.environ.get("SHOOTAROUND_RAW", _os.path.join(HERE, "..", "raw-data"))
-OUT = _os.path.join(HERE, "..")
+OUT = _os.path.join(HERE, "sets")   # full puzzle files; the site loads the split copies in ../data
 """Shared loader: turns the Basketball-Reference CSVs into one clean player table."""
 import csv, collections, os
 
@@ -135,7 +135,30 @@ def load():
             "awards": awards[pid], "rings": rings,
             "tot": dict(tot), "has": dict(has), "g": int(tot["g"]),
         }
+    attach_jerseys(players, "nba")
     return players
+
+def attach_jerseys(players, sport, key=lambda pid: pid):
+    """Jersey numbers by season from get_jerseys.py (raw-data/jerseys/<sport>.json), when downloaded.
+    Only seasons the player has in the build data count; a season with no number on record becomes "?"."""
+    import json, os
+    f = os.path.join(RAW, "jerseys", f"{sport}.json")
+    if not os.path.exists(f): return
+    J = json.load(open(f))
+    for pid, p in players.items():
+        h = J.get(key(pid))
+        if h is None: continue
+        yrs = {y for s in p["path"] for y in range(s["from"], s["to"] + 1)}
+        p["jersey"] = {y: (h.get(str(y)) or ["?"]) for y in sorted(yrs)}
+        p["jersey"] = {y: v for y, v in p["jersey"].items() if y in yrs}
+
+def nba_recency(to):
+    return 1.0 if to >= 2016 else .85 if to >= 2010 else .7 if to >= 2004 else .55 if to >= 1998 else .42 if to >= 1992 else .3
+
+def nba_fame(p):
+    """How well known a player is today (build.py, requads.py and verify.py share it)."""
+    pg = per_game(p)
+    return (p["allstar"]*4 + p["allnba"]*2 + pg["ppg"] + pg["g"]/100 + len(p["awards"])*4 + p["hof"]*6 + p["rings"]) * nba_recency(p["to"])
 
 def per_game(p):
     t, g = p["tot"], p["tot"].get("g", 0) or 1

@@ -19,7 +19,7 @@ import os, sys, json, random, argparse
 
 ap = argparse.ArgumentParser(); ap.add_argument("sets", nargs="+"); ap.add_argument("--keep", type=int, default=0)
 A = ap.parse_args()
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, "..")
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, "sets")
 BAND = {0: (40, .10), 1: (100, .06), 2: (200, .03)}
 
 

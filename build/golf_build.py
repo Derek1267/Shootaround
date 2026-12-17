@@ -26,7 +26,7 @@ from common import load as load_nba, nickname
 ap = argparse.ArgumentParser(); ap.add_argument("sport"); ap.add_argument("--era", default="all"); ap.add_argument("--keep", type=int, default=0)
 A = ap.parse_args()
 SPORT, ERA = A.sport, ("all" if A.sport == "soccer" else A.era)
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, "..")
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, "sets")
 FILE = os.path.join(ROOT, f"{SPORT}.json" if ERA == "all" else f"{SPORT}-{ERA}.json")
 RETIRED = json.load(open(os.path.join(HERE, "retired.json"), encoding="utf-8"))
 LIST_N = 400

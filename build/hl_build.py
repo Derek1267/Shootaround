@@ -5,7 +5,7 @@ Career numbers come from the same {sport}.json player list Stat Line uses; seaso
 """
 import os, sys, json, random, collections, datetime
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.environ.get("SHOOTAROUND_OUT", os.path.join(HERE, ".."))
+OUT = os.environ.get("SHOOTAROUND_OUT", os.path.join(HERE, "sets"))
 sys.path.insert(0, HERE)
 import common, sports, soccer
 

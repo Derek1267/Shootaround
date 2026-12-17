@@ -28,11 +28,11 @@ python3 -m http.server 8000
 | File | What it is |
 |---|---|
 | `index.html` | The whole site: layout, styles and game logic |
-| `nba.json`, `nfl.json`, `nhl.json`, `mlb.json`, `soccer.json` | 500 days of Journey, Quads, Digits, Pinpoint and Stack per sport, plus the player lists for guessing and Pinpoint's career lists |
-| `hl-nba.json`, `hl-nfl.json`, `hl-nhl.json`, `hl-mlb.json`, `hl-soccer.json` | 500 days of Flip per sport (5 questions a day) |
-| `*-modern.json` | The same four kinds of file for the Modern era (a source for the merged set) |
-| `*-mix.json` | The one set per sport the site loads: Modern, with older players mixed in (`merge_eras.py`) |
-| `data/` | Split copies of the puzzle files that the site loads (made by `split.py`) |
+| `data/` | The puzzle files the site loads, split into a small core file plus 50-day chunks (made by `split.py`) |
+| `build/sets/` | The full puzzle files the build scripts write and `split.py` reads. The site never loads them |
+| `build/sets/<sport>.json`, `<sport>-modern.json` | 500 days of Journey, Quads, Digits, Pinpoint and Stack for the All-time and Modern pools (sources for the merged set) |
+| `build/sets/<sport>-mix.json`, `soccer.json` | The one set per sport that goes to the site: Modern, with older players mixed in (`merge_eras.py`) |
+| `build/sets/hl-*.json` | Flip (5 questions a day), same naming |
 | `play/<game>/` | Small pages with each game's own link preview; shared links point here and open the game |
 | `logo.svg` | The logo, also used as the browser tab icon |
 | `og.png` | Preview image for shared links |
@@ -117,6 +117,8 @@ Run `python3 build/bump.py` before each push. It stamps a new build number into 
 
 ## Rebuilding Quads from a given day
 
+A grid never has two team groups (Dec 17, 2026).
+
 `python3 build/requads.py <sport> <KEEP>` (with `SHOOTAROUND_ERA=modern` for the modern set) keeps the first KEEP days exactly as published and rebuilds the rest with the current categories and variety rules (at most one team group and at most one college-or-draft group per grid). Then run `python3 build/split.py`.
 
 ## Pinpoint
@@ -143,9 +145,29 @@ python3 merge_eras.py --keep 23                         # Journey, Digits, Quads
 for s in nba nfl nhl mlb; do python3 golf_build.py $s --era mix --keep 23; done
 python3 stack_build.py nba-mix nfl-mix nhl-mix mlb-mix --keep 23
 python3 merge_eras.py --finish                          # played Pinpoint/Stack days keep the lists they were played on
-SHOOTAROUND_ERA=all SHOOTAROUND_FILE=../nba-mix.json python3 verify.py
-SHOOTAROUND_ERA=all SHOOTAROUND_FILE='../{sport}-mix.json' python3 verify_sport.py nfl nhl mlb
+SHOOTAROUND_ERA=all SHOOTAROUND_FILE=sets/nba-mix.json python3 verify.py
+SHOOTAROUND_ERA=all SHOOTAROUND_FILE='sets/{sport}-mix.json' python3 verify_sport.py nfl nhl mlb
 python3 verify_golf.py && python3 verify_stack.py && python3 split.py      # split.py only writes soccer and the -mix sets
 ```
 
 Days 1–23 are exactly the Modern puzzles. If a Quads check finds a merged grid with a second answer, re-run with `--swap-quads "nba:78,145"` (1-based days) to use the All-time grid on those days.
+
+## Jersey numbers and Quads tuning (Dec 17, 2026)
+
+- **"Wore No. 12" groups.** `get_jerseys.py nba|nhl|mlb` downloads number histories into `raw-data/jerseys/` (Basketball-Reference player pages, NHL.com team rosters, the MLB Stats API; NFL numbers come with the nflverse rosters). A jersey group only shows well-known players (Hall of Famers, 4+ All-Star or Pro Bowl picks, 2+ All-NBA or All-Pro, or the 125 best known in the pool) who wore that number in most of their seasons. Every player on a board with a jersey group must have his number on record for every season, and for NFL, NHL and MLB (one roster row per season, which can miss a mid-season switch) must never have changed numbers. So no one else on the board could have worn it.
+- **No more two-team grids**, in any sport.
+- Quads days from Dec 20 (day 29) on were rebuilt in both eras (`requads.py <sport> 28`) and carried into the merged sets with `requads_mix.py <folder with the old sets> 28 nba nfl nhl mlb`, which keeps each day's era. Days whose grid failed the All-time checkers used the other era's grid (`--swap`, the days found by the checkers). Then `requads_spares.py <sport>` replaced any day that still failed, repeated a group, or brought a jersey number back too soon (same number within 45 days or more than 3 times, more than two of the same players, or any two jersey grids within four days) with an unused rebuilt grid. Days 1–28 are unchanged.
+- Journey fixes from the same check: NFL day 32 is now Jerry Rice (Quinnen Williams' route was wrong), and three NBA routes gained their 2026–27 team (Gabe Vincent, Caris LeVert, Max Strus).
+- The NBA number data covers the 476 best-known players (`get_jerseys.py nba` was stopped there so the build and the checkers read the same file). Players without numbers on record just can't appear on a board with a jersey group.
+
+## ESPN headshots and team logos (Dec 17, 2026)
+
+Pictures are linked straight from ESPN's image server; the repo stores none.
+
+- Headshots: `https://a.espncdn.com/i/headshots/<sport>/players/full/<id>.png`. The ids live in `D.espn` (`{name: id}`) in each `<sport>-mix` set, so they end up in `data/<sport>-mix.core.json`.
+  - `python3 get_espn.py nba nfl nhl mlb` matches names to ESPN ids (players born 1965 or later; NFL uses nflverse's `espn_id`, the rest use ESPN search). A match needs the same league and the exact birthday, and only ids where ESPN has a photo are kept. Output: `raw-data/espn/<sport>.json` (gitignored).
+  - `python3 espn_ids.py` writes them into the sets, then `python3 split.py`.
+  - Run `espn_ids.py` again after any rebuild of a `-mix` set, or the ids are lost.
+- Team logos: `https://a.espncdn.com/i/teamlogos/<sport>/500/<abbr>.png` (and `500-dark` in dark mode). The `LOGOS` map in `index.html` covers today's franchises; old names go through `RENAMES`.
+- Where they show: team logos on Journey stops and solved Quads team groups; headshots in Journey and Digits guess rows, on Flip cards, in Stack rows and next to the answer in the result card. Answers are never shown before the puzzle is over.
+- No picture (older players, Soccer, a 404): initials or the team colour dot show in the same fixed-size box, so nothing moves.

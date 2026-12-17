@@ -22,7 +22,7 @@ import os, json, random, argparse, collections
 
 ap = argparse.ArgumentParser(); ap.add_argument("--keep", type=int, default=23); ap.add_argument("--swap-quads", default=""); ap.add_argument("--finish", action="store_true")
 A_ = ap.parse_args()
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sets")
 SWAP = {s: {int(x) - 1 for x in days.split(",")} for s, days in (t.split(":") for t in A_.swap_quads.split())}
 ld = lambda f: json.load(open(os.path.join(ROOT, f), encoding="utf-8"))
 

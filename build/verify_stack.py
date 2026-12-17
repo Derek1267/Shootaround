@@ -2,7 +2,7 @@
 shuffle (not already sorted), and the practice puzzle isn't one of the daily ones.  Exit code 1 on any problem."""
 import os, json, glob
 
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sets")
 bad = 0
 for path in sorted(glob.glob(os.path.join(ROOT, "*.json"))):
     if not os.path.exists(os.path.join(ROOT, "hl-" + os.path.basename(path))): continue

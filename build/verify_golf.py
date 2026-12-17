@@ -9,7 +9,7 @@
 Run: python3 verify_golf.py   (exit code 1 on any problem)
 """
 import json, glob, os, sys
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sets")
 bad = 0
 for f in sorted(glob.glob(os.path.join(ROOT, "*.json"))):
     name = os.path.basename(f)

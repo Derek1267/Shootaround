@@ -2,7 +2,7 @@
 active players read '<first> to now'; players listed in retired.json end at their real last season.
 Safe to re-run after editing retired.json."""
 import json, glob, os, re
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, "..")
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, "sets")
 R = json.load(open(os.path.join(HERE, "retired.json"), encoding="utf-8"))
 LAST = {"nba": "2025–26", "nhl": "2025–26", "nfl": "2025", "mlb": "2025"}
 def fix(name, s, sport):

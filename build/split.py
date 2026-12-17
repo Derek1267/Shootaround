@@ -7,7 +7,7 @@ today's block on first visit (the full files stay as the source of truth for the
 Run after any build:  python3 split.py
 """
 import json, os, glob
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, ".."); OUT = os.path.join(ROOT, "data")
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, "sets"); OUT = os.path.join(HERE, "..", "data")
 CHUNK = 50
 os.makedirs(OUT, exist_ok=True)
 for f in glob.glob(os.path.join(OUT, "*.json")): os.remove(f)

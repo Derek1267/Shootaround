@@ -1,7 +1,7 @@
 import os as _os
 HERE = _os.path.dirname(_os.path.abspath(__file__))
 RAW = _os.environ.get("SHOOTAROUND_RAW", _os.path.join(HERE, "..", "raw-data"))
-OUT = _os.path.join(HERE, "..")
+OUT = _os.path.join(HERE, "sets")   # full puzzle files; the site loads the split copies in ../data
 # Era: "all" (default) writes {sport}.json; "modern" keeps only players whose career midpoint is MODERN_FROM or later and writes {sport}-modern.json
 ERA = _os.environ.get("SHOOTAROUND_ERA", "all")
 MODERN_FROM = 2010
@@ -170,19 +170,22 @@ HINT = {"team": "A franchise they all played for", "college": "Where they played
         "award": "End-of-season hardware", "trophy": "Trophy case", "milestone": "A big career number", "height": "Measure them",
         "loyal": "Never changed jerseys", "name": "Look at the names, not the players", "birth": "Where they were born",
         "pos": "What they did on the field", "hand": "Which side", "league": "Where they played", "nation": "Their passport",
-        "hof": "Enshrined", "travel": "Packed a lot of suitcases", "long": "They lasted"}
+        "hof": "Enshrined", "travel": "Packed a lot of suitcases", "long": "They lasted", "jersey": "Look at the back of the jersey"}
 WEIGHT = {"team": 0.0, "pos": 0.4, "birth": 0.9, "award": 1.0, "trophy": 1.2, "college": 1.5, "draft": 1.6, "height": 2.0,
-          "milestone": 2.2, "loyal": 2.0, "hand": 2.4, "name": 3.2, "league": 1.0, "nation": 0.9, "hof": 1.1, "travel": 2.3, "long": 2.0}
+          "milestone": 2.2, "loyal": 2.0, "hand": 2.4, "name": 3.2, "league": 1.0, "nation": 0.9, "hof": 1.1, "travel": 2.3, "long": 2.0, "jersey": 2.1}
 TYPE_W = {"team": 1.6, "college": 0.9, "birth": 1.3, "award": 1.3, "name": 1.1, "draft": 0.8, "milestone": 1.3,
           "trophy": 1.2, "height": 0.8, "loyal": 0.6, "pos": 1.2, "hand": 0.8, "league": 1.4, "nation": 1.5,
-          "hof": 1.0, "travel": 1.1, "long": 0.9}
-STATIC = {"college", "draft", "height", "name", "birth", "pos", "hand", "team", "award", "nation", "league", "hof"}
+          "hof": 1.0, "travel": 1.1, "long": 0.9, "jersey": 1.5}
+STATIC = {"college", "draft", "height", "name", "birth", "pos", "hand", "team", "award", "nation", "league", "hof", "jersey"}
+
 
 def catalog(sport, cfg, P, era_ids, retired):
     cats = []
-    def add(cid, typ, label, members):
+    def add(cid, typ, label, members, pick=None, known=None):
         m = set(members) & era_ids
-        if len(m) >= 6: cats.append({"id": cid, "type": typ, "label": label, "hint": HINT[typ], "m": m})
+        if len(m) >= 6:
+            cats.append({"id": cid, "type": typ, "label": label, "hint": HINT[typ], "m": m})
+            if pick is not None: cats[-1].update(pick=set(pick) & era_ids, known=set(known) & era_ids, min=4, cool=45)   # one number at most every 45 days
     E = {pid: P[pid] for pid in era_ids}
     if sport == "soccer":
         teams = collections.defaultdict(set); nat = collections.defaultdict(set); lg = collections.defaultdict(set)
@@ -233,6 +236,8 @@ def catalog(sport, cfg, P, era_ids, retired):
     add(f"travel:{nt}", "travel", f"Played for {nt} or more teams", [pid for pid, p in E.items() if len({s["t"] for s in p["path"]}) >= nt])
     nl = {"nfl": 15, "nhl": 18, "mlb": 19}[sport]
     add(f"long:{nl}", "long", f"{nl} or more seasons", [pid for pid in retired if E[pid]["seasons"] >= nl])
+    if sport == "nfl":      # NHL and MLB rosters record one number per team and season, too coarse to be sure (see knecht.jersey_cats)
+        knecht.jersey_cats(E, add, lambda p: p["fame"])
     if sport == "nfl":
         cols = collections.defaultdict(set)
         for pid, p in E.items():

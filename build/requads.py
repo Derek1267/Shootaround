@@ -10,7 +10,7 @@ import os, sys, json, collections
 
 sport, KEEP = sys.argv[1], int(sys.argv[2])
 ERA = os.environ.get("SHOOTAROUND_ERA", "all")
-HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "..")
+HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "sets")
 fname = f"{sport}.json" if ERA == "all" else f"{sport}-{ERA}.json"
 path = os.path.join(OUT, fname)
 D = json.load(open(path, encoding="utf-8"))
@@ -20,12 +20,7 @@ levels = [z["lvl"] for z in D["knecht"][KEEP:]]
 import knecht
 
 if sport == "nba":
-    from common import load, per_game
-    def recency(to):
-        return 1.0 if to >= 2016 else .85 if to >= 2010 else .7 if to >= 2004 else .55 if to >= 1998 else .42 if to >= 1992 else .3
-    def fame(p):   # same as build.py
-        pg = per_game(p)
-        return (p["allstar"]*4 + p["allnba"]*2 + pg["ppg"] + pg["g"]/100 + len(p["awards"])*4 + p["hof"]*6 + p["rings"]) * recency(p["to"])
+    from common import load, nba_fame as fame
     P = load()
     if ERA == "modern":
         P = {k: v for k, v in P.items() if (v["from"] + v["to"]) / 2 >= 2010}

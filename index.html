@@ -119,6 +119,7 @@ button:focus-visible, a:focus-visible, .tile:focus-visible { outline: 3px solid 
 .hl-stat { font-family: var(--display); font-weight: 800; font-size: 30px; line-height: 1.05; text-transform: uppercase; margin: 0 0 14px; text-wrap: balance; }
 .hl-versus { display: grid; grid-template-columns: 1fr auto 1fr; align-items: stretch; gap: 10px; }
 .hl-player { border: 2px solid var(--line); border-radius: 14px; padding: 16px 14px; background: var(--bg); display: flex; flex-direction: column; gap: 4px; text-align: center; animation: rise .35s ease-out both; }
+.hl-player > .face { align-self: center; margin-bottom: 6px; }
 .hl-player.ok { border-color: var(--good); }
 .hl-player.bad { border-color: var(--accent); }
 .hl-name { font-weight: 700; font-size: 17px; line-height: 1.2; }
@@ -209,6 +210,10 @@ button:focus-visible, a:focus-visible, .tile:focus-visible { outline: 3px solid 
 .stop-num { font: 600 12px/1 var(--body); color: var(--muted); font-variant-numeric: tabular-nums; }
 .stop-team { font-family: var(--display); font-weight: 800; font-size: 28px; line-height: 1; text-transform: uppercase; }
 .stop-sub { grid-column: 2; font-size: 13px; color: var(--muted); }
+.stop.pic { grid-template-columns: 22px 38px 1fr; }
+.stop.pic .logo { grid-row: span 2; }
+.stop.pic .stop-num { grid-row: span 2; }
+.stop.pic .stop-team, .stop.pic .stop-sub { grid-column: 3; }
 .again { font: 700 10px/1 var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 3px 5px; margin-left: 8px; vertical-align: 5px; }
 @keyframes rise { from { opacity: .15; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
@@ -287,6 +292,9 @@ button:focus-visible, a:focus-visible, .tile:focus-visible { outline: 3px solid 
 .solved { display: flex; flex-direction: column; gap: 8px; }
 .solved:not(:empty) { margin-bottom: 8px; }
 .group { border-radius: 10px; padding: 10px 12px; text-align: center; color: #170f24; min-height: 72px; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+.group.has-logo { position: relative; padding: 10px 52px; }
+.group.has-logo > .logo { position: absolute; left: 12px; top: 50%; margin-top: -15px; }
+.group.has-logo .ldot { box-shadow: none; }
 .group.new { animation: land .5s cubic-bezier(.2,.9,.3,1.3) both; }
 .group b { display: block; font: 700 13px/1.2 var(--body); letter-spacing: .08em; text-transform: uppercase; }
 .group span { font-size: 14px; }
@@ -312,6 +320,9 @@ button:focus-visible, a:focus-visible, .tile:focus-visible { outline: 3px solid 
 /* Result + modal */
 .result h2, .modal h2 { font-family: var(--display); font-weight: 800; font-size: 36px; line-height: 1; margin: 0 0 6px; text-transform: uppercase; text-wrap: balance; }
 .result p, .modal p { margin: 0 0 12px; }
+.res-head { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+.res-head .res-txt { min-width: 0; flex: 1; }
+.res-head p { margin: 0; }
 .share-preview { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--bg); border-radius: 8px; padding: 10px 12px; margin: 0 0 12px; line-height: 1.35; }   /* wraps instead of hiding the end of long lines */
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 16px 0 4px; text-align: center; }
 .stat b { display: block; font-family: var(--display); font-weight: 800; font-size: 30px; line-height: 1; font-variant-numeric: tabular-nums; }
@@ -641,6 +652,13 @@ header.top #meta { grid-area: meta; display: flex; align-items: center; justify-
   .stk-grip { width: 26px; }
 }
 @media (max-width: 360px) { .stk-name b { font-size: 15px; } .stk-n { font-size: 20px; } }
+.stk.pic .stk-row { grid-template-columns: 26px 38px minmax(0, 1fr) auto 32px; }
+.stk.pic.done .stk-row { grid-template-columns: 26px 38px minmax(0, 1fr) auto; }
+@media (max-width: 420px) {
+  .stk.pic .stk-row { grid-template-columns: 18px 34px minmax(0, 1fr) auto 26px; }
+  .stk.pic.done .stk-row { grid-template-columns: 18px 34px minmax(0, 1fr) auto; }
+  .stk.pic .face-m { width: 34px; height: 34px; font-size: 12px; }
+}
 
 /* Pinpoint */
 .hole { margin-top: 12px; border-radius: 16px; padding: 16px; background: color-mix(in srgb, var(--g-pp) 10%, var(--surface)); border: 1px solid color-mix(in srgb, var(--g-pp) 30%, var(--line)); }
@@ -699,6 +717,33 @@ header.top #meta { grid-area: meta; display: flex; align-items: center; justify-
 .k-legend { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
 .k-legend i { width: 18px; height: 18px; border-radius: 5px; display: inline-grid; place-items: center; font: 400 11px/1 var(--body); font-style: normal; color: #170f24; }
 .k-legend i .shape { font-size: 10px; }
+
+/* ESPN headshots and team logos (linked from ESPN, fixed boxes so nothing moves while they load or if ESPN has none) */
+.face { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; overflow: hidden; background: color-mix(in srgb, var(--ink) 9%, var(--surface)); color: var(--muted); font-family: var(--body); font-weight: 700; letter-spacing: .02em; }
+.face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+.face:has(img) .ini { visibility: hidden; }
+.face-s { width: 24px; height: 24px; font-size: 10px; }
+.face-m { width: 38px; height: 38px; font-size: 13px; }
+.face-l { width: 64px; height: 64px; font-size: 20px; }
+.face-xl { width: 76px; height: 76px; font-size: 24px; }
+.logo { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; }
+.face img, .logo img { pointer-events: none; -webkit-user-drag: none; user-select: none; }
+.logo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.logo .ldot { width: 44%; height: 44%; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--ink); }
+.logo:has(img) .ldot { visibility: hidden; }
+.logo .lg-d { display: none; }
+:root[data-theme="dark"] .logo:has(.lg-d) .lg-l { display: none; }
+:root[data-theme="dark"] .logo .lg-d { display: block; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .logo:has(.lg-d) .lg-l { display: none; } :root:not([data-theme="light"]) .logo .lg-d { display: block; } }
+.logo-m { width: 38px; height: 38px; }
+.logo-s { width: 30px; height: 30px; }
+.row .who.pic { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.row .who.pic > .wt { min-width: 0; }
+.wt.two small { display: block; height: 15px; font: 500 12px/15px var(--body); color: var(--muted); white-space: nowrap; }
+.wt.two b { display: block; font: 700 16px/1.2 var(--body); white-space: nowrap; }
+.log.jr .row { min-height: 54px; }
+.log.jr .row .why { grid-column: auto; text-align: right; line-height: 16px; max-width: 100%; }
+@media (max-width: 420px) { .log.jr .row { grid-template-columns: 18px minmax(0, max-content) minmax(0, 1fr); gap: 8px; } .log.jr .who.pic { gap: 8px; } }
 </style>
 </head>
 <body>
@@ -775,6 +820,26 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" })[c]);
 const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]/gi, "").toLowerCase();
 const initials = name => name.replace(/ (Jr\.|III|II|IV)$/, "").split(/\s+/).map(w => w[0].toUpperCase() + ".").join(" ");
+
+/* ESPN pictures: linked straight from ESPN's image server, nothing stored here. Initials or a team dot show when ESPN has none. */
+const ESPN_IMG = "https://a.espncdn.com/i/";
+const LOGOS = {"nba":{"76ers":"phi","Bucks":"mil","Bulls":"chi","Cavaliers":"cle","Celtics":"bos","Clippers":"lac","Grizzlies":"mem","Hawks":"atl","Heat":"mia","Hornets":"cha","Jazz":"utah","Kings":"sac","Knicks":"ny","Lakers":"lal","Magic":"orl","Mavericks":"dal","Nets":"bkn","Nuggets":"den","Pacers":"ind","Pelicans":"no","Pistons":"det","Raptors":"tor","Rockets":"hou","Spurs":"sa","Suns":"phx","Thunder":"okc","Timberwolves":"min","Trail Blazers":"por","Warriors":"gs","Wizards":"wsh"},"nfl":{"49ers":"sf","Bears":"chi","Bengals":"cin","Bills":"buf","Broncos":"den","Browns":"cle","Buccaneers":"tb","Cardinals":"ari","Chargers":"lac","Chiefs":"kc","Colts":"ind","Commanders":"wsh","Cowboys":"dal","Dolphins":"mia","Eagles":"phi","Falcons":"atl","Giants":"nyg","Jaguars":"jax","Jets":"nyj","Lions":"det","Packers":"gb","Panthers":"car","Patriots":"ne","Raiders":"lv","Rams":"lar","Ravens":"bal","Saints":"no","Seahawks":"sea","Steelers":"pit","Texans":"hou","Titans":"ten","Vikings":"min"},"nhl":{"Avalanche":"col","Blackhawks":"chi","Blue Jackets":"cbj","Blues":"stl","Bruins":"bos","Canadiens":"mtl","Canucks":"van","Capitals":"wsh","Coyotes":"ari","Devils":"nj","Ducks":"ana","Flames":"cgy","Flyers":"phi","Golden Knights":"vgk","Hurricanes":"car","Islanders":"nyi","Jets":"wpg","Kings":"la","Kraken":"sea","Lightning":"tb","Mammoth":"utah","Maple Leafs":"tor","Oilers":"edm","Panthers":"fla","Penguins":"pit","Predators":"nsh","Rangers":"nyr","Red Wings":"det","Sabres":"buf","Senators":"ott","Sharks":"sj","Stars":"dal","Wild":"min"},"mlb":{"Angels":"laa","Astros":"hou","Athletics":"ath","Blue Jays":"tor","Braves":"atl","Brewers":"mil","Cardinals":"stl","Cubs":"chc","Diamondbacks":"ari","Dodgers":"lad","Giants":"sf","Guardians":"cle","Mariners":"sea","Marlins":"mia","Mets":"nym","Nationals":"wsh","Orioles":"bal","Padres":"sd","Phillies":"phi","Pirates":"pit","Rangers":"tex","Rays":"tb","Red Sox":"bos","Reds":"cin","Rockies":"col","Royals":"kc","Tigers":"det","Twins":"min","White Sox":"chw","Yankees":"nyy"}};
+const hasPics = () => SPORT !== "soccer";
+const faceInitials = name => name.replace(/ (Jr\.|Sr\.|III|II|IV)$/, "").split(/\s+/).filter(Boolean).map(w => w[0]).filter(c => /\p{L}/u.test(c)).slice(0, 2).join("").toUpperCase();
+function face(name, size) {
+  if (!hasPics()) return "";
+  const id = D.espn && D.espn[name];
+  return `<span class="face face-${size}" aria-hidden="true"><span class="ini">${esc(faceInitials(name))}</span>${id ? `<img src="${ESPN_IMG}headshots/${SPORT}/players/full/${id}.png" alt="" loading="lazy" decoding="async">` : ""}</span>`;
+}
+// two-line name for guess rows: first name small on top, last name bold below (same shape for every row)
+function nameTwo(n) { const m = stkName(n); return `<span class="wt two"><small>${esc(m.first)}</small><b>${esc(m.last)}</b></span>`; }
+function logo(team, size, onLight) {   // onLight: always on a light background (Quads group bars)
+  if (!hasPics()) return "";
+  const ab = (LOGOS[SPORT] || {})[team], col = (D.colors || TEAM_COLORS)[team] || "var(--muted)";
+  return `<span class="logo logo-${size}" aria-hidden="true" style="--c:${col}"><span class="ldot"></span>${ab ? `<img class="lg-l" src="${ESPN_IMG}teamlogos/${SPORT}/500/${ab}.png" alt="" loading="lazy" decoding="async">${onLight ? "" : `<img class="lg-d" src="${ESPN_IMG}teamlogos/${SPORT}/500-dark/${ab}.png" alt="" loading="lazy" decoding="async">`}` : ""}</span>`;
+}
+// a picture ESPN doesn't have (404) is removed, so the initials or dot underneath show instead
+document.addEventListener("error", e => { const t = e.target; if (t && t.tagName === "IMG" && t.closest(".face, .logo")) t.remove(); }, true);
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const wait = ms => new Promise(r => setTimeout(r, reduced() ? 0 : ms));
 const store = {
@@ -943,7 +1008,8 @@ function copyShare(btn, text) {
 /* ---- Results: inline card + congrats popup ---- */
 function resultBody(gameId, obj) {
   const r = obj.result(), st = obj.st, daily = st.mode === "daily";
-  return `<h2>${esc(r.title)}</h2><p>${esc(r.text)}</p>
+  const pic = r.who ? face(r.who, "xl") : "";
+  return `${pic ? `<div class="res-head">${pic}<div class="res-txt">` : ""}<h2>${esc(r.title)}</h2><p>${esc(r.text)}</p>${pic ? "</div></div>" : ""}
     ${r.summary}
     <div class="share-preview">${esc(obj.share())}\n${esc(shareURL())}</div>
     <div class="row-actions">
@@ -1219,6 +1285,7 @@ const jm = {
     const st = this.st, p = st.puzzle;
     return { won: st.won,
       title: st.won ? (st.guesses.length === 1 ? "First try!" : st.guesses.length <= 3 ? "Got him!" : "Nice save!") : "Out of guesses",
+      who: p.n,
       text: st.won ? `It was ${p.n}, in ${st.guesses.length} of ${JM_MAX} guesses.` : `The answer was ${p.n}.`,
       summary: `<ul class="summary">${st.guesses.map((g, i) => `<li><span>${i + 1}. ${g === SKIP ? "Skipped" : esc(g)}</span><span>${g === SKIP ? "" : esc(this.feedback(g).text)}</span></li>`).join("")}</ul>` };
   },
@@ -1227,8 +1294,8 @@ const jm = {
     const st = this.st, p = st.puzzle, seen = new Set();
     const route = stopsOf(p).map((s, i) => {
       const back = seen.has(s.t); seen.add(s.t);
-      return `<li class="stop" style="--i:${i};--c:${(D.colors || TEAM_COLORS)[s.t] || "var(--muted)"}"><span class="dot" aria-hidden="true"></span>
-        <span class="stop-num">${String(i + 1).padStart(2, "0")}</span><span class="stop-team">${esc(s.t)}${s.l ? '<span class="again">Loan</span>' : back ? '<span class="again">Return</span>' : ""}</span>
+      return `<li class="stop${hasPics() ? " pic" : ""}" style="--i:${i};--c:${(D.colors || TEAM_COLORS)[s.t] || "var(--muted)"}"><span class="dot" aria-hidden="true"></span>
+        <span class="stop-num">${String(i + 1).padStart(2, "0")}</span>${logo(s.t, "m")}<span class="stop-team">${esc(s.t)}${s.l ? '<span class="again">Loan</span>' : back ? '<span class="again">Return</span>' : ""}</span>
         <span class="stop-sub">${esc(s.c)}</span></li>`;
     }).join("");
     const wrong = st.guesses.filter(g => g !== p.n).length;
@@ -1237,7 +1304,7 @@ const jm = {
       const g = st.guesses[i];
       if (!g) return i === st.guesses.length && !st.done ? `<li class="row empty"><span class="n">${i + 1}</span><span class="who left">${JM_MAX - i} guess${JM_MAX - i === 1 ? "" : "es"} left</span><span></span></li>` : "";
       const f = this.feedback(g);
-      return `<li class="row ${f.kind} ${i === this.fresh ? "fresh" : ""}"><span class="n">${i + 1}</span><span class="who">${g === SKIP ? "—" : esc(g)}</span><span class="why">${esc(f.text)}</span></li>`;
+      return `<li class="row ${f.kind} ${i === this.fresh ? "fresh" : ""}"><span class="n">${i + 1}</span>${g === SKIP ? `<span class="who">—</span>` : `<span class="who pic">${face(g, "s")}${nameTwo(g)}</span>`}<span class="why">${esc(f.text)}</span></li>`;
     }).join("");
     const clues = cluePanel(jmHints(), { ...p.h, initials: initials(p.n) }, shown);
     root.innerHTML = `<div class="layout"><div class="main">
@@ -1250,7 +1317,7 @@ const jm = {
       <aside class="side">
         ${st.done ? "" : guessForm()}
         ${stopsOf(p).length > 5 ? clues : ""}
-        <ol class="log" aria-label="Your guesses">${rows}</ol>
+        <ol class="log jr" aria-label="Your guesses">${rows}</ol>
         ${pageFooter(st)}
       </aside></div>`;
     if (!st.done) {
@@ -1442,7 +1509,8 @@ const k4 = {
     const st = this.st, groups = this.groups(), puz = this.puz();
     const solved = st.solved.map(i => {
       const g = groups[i];
-      return `<div class="group ${i === this.landed ? "new" : ""}" style="background:var(--t${g.tier})"><b><span class="shape">${SHAPES[g.tier]} </span>${esc(teamLabel(g.label))}</b><span>${g.p.map(esc).join(", ")}</span></div>`;
+      const tm = g.type === "team" && hasPics() ? (g.label.match(/^Played for (?:the )?(.+)$/) || [])[1] : null;
+      return `<div class="group ${i === this.landed ? "new" : ""}${tm ? " has-logo" : ""}" style="background:var(--t${g.tier})">${tm ? logo(nowName(tm), "s", true) : ""}<b><span class="shape">${SHAPES[g.tier]} </span>${esc(teamLabel(g.label))}</b><span>${g.p.map(esc).join(", ")}</span></div>`;
     }).join("");
     const tiles = st.order.map((n, i) => `<button type="button" class="tile" style="--i:${i}" aria-pressed="${st.selected.includes(n)}" aria-label="${esc(n)}" data-name="${esc(n)}"><span class="tn">${esc(n)}</span></button>`).join("");
     const pips = Array.from({ length: K4_MISTAKES }, (_, i) => `<span class="pip ${i < st.mistakes ? "used" : ""}"></span>`).join("");
@@ -1595,6 +1663,7 @@ const sl = {
     const st = this.st, a = st.ans, hero = this.rs().hero;
     return { won: st.won,
       title: st.won ? (st.guesses.length === 1 ? "First try!" : st.guesses.length <= 3 ? "Nailed it!" : "Got there!") : "Out of guesses",
+      who: a.n,
       text: st.won ? `It was ${a.n}, in ${st.guesses.length} of ${SL_MAX} guesses.` : `The answer was ${a.n}.`,
       summary: `<ul class="summary">${st.guesses.map((g, i) => {
         if (g === SKIP) return `<li><span>${i + 1}. Skipped</span><span></span></li>`;
@@ -1636,7 +1705,7 @@ const sl = {
         const r = this.cell(g, c);
         return `<div class="mini ${r.kind === "miss" ? "" : r.kind}" style="--j:${j}"><b>${FMT[c.f](g[c.k])}${r.arrow ? " " + r.arrow : ""}</b><span>${c.l}</span></div>`;
       }).join("");
-      return `<li class="row stat ${hit ? "hit" : "miss"} ${i === this.fresh ? "fresh" : ""}"><span class="n">${i + 1}</span><span class="who">${esc(n)}</span><div class="minis">${minis}</div></li>`;
+      return `<li class="row stat ${hit ? "hit" : "miss"} ${i === this.fresh ? "fresh" : ""}"><span class="n">${i + 1}</span><span class="who pic">${face(n, "s")}<span class="wt">${esc(n)}</span></span><div class="minis">${minis}</div></li>`;
     }).join("");
     root.innerHTML = `<div class="layout"><div class="main">
       <section class="card">
@@ -1729,7 +1798,7 @@ const hl = {
   card(side, q, hidden, state) {
     const p = q[side];
     return `<div class="hl-player ${state || ""}">
-      <div class="hl-name">${esc(p.n)}</div>
+      ${face(p.n, "l")}<div class="hl-name">${esc(p.n)}</div>
       <div class="hl-ctx">${esc(p.c)}</div>
       <div class="hl-val" ${side === "b" ? 'id="hl-reveal"' : ""}>${hidden ? "?" : FMT[q.f](p.v)}</div>
     </div>`;
@@ -1876,6 +1945,7 @@ const golf = {
     const b = this.best();
     return { won: st.won,
       title: st.won ? (n === 1 ? "First guess!" : `Got it in ${n}`) : "Not this time",
+      who: h.a,
       text: st.won ? `${it}. You found him in ${n} guess${n === 1 ? "" : "es"}.`
         : `It was ${it}. ${b ? `Your closest: ${b.g}, ${this.away(b)}.` : ""}`,
       summary: `<ul class="summary">${st.guesses.map((g, i) => {
@@ -2002,7 +2072,7 @@ const stack = {
       const right = st.done ? (st.won || (last && last[k] === n)) : lock;
       const cls = [right ? "hit" : st.done ? "miss" : "", lock ? "lock" : "", this.sel === k ? "sel" : "", lock && this.fresh ? "fresh" : ""].join(" ");
       return `<div class="stk-row ${cls}" data-k="${k}" ${st.done || lock ? 'role="group"' : 'tabindex="0" role="button"'} aria-label="${k + 1}. ${esc(n)}${lock || (st.done && right) ? ", in the right spot" : ""}${st.done ? `, ${this.value(n).toLocaleString()} ${esc(L.u)}` : ""}">
-        <span class="stk-n">${k + 1}</span>
+        <span class="stk-n">${k + 1}</span>${face(n, "m")}
         <span class="stk-name"><small>${esc(nm.first)}</small><b>${esc(nm.last)}</b></span>
         <span class="stk-v">${st.done ? this.value(n).toLocaleString() : lock ? ICON.check : ""}</span>
         ${st.done ? "" : `<span class="stk-grip" aria-hidden="true">${lock ? "" : ICON.grip}</span>`}</div>`;
@@ -2022,7 +2092,7 @@ const stack = {
           <p class="hole-q">${esc(L.l)}</p>
           <div class="hole-list"><span>${LG()} · ${esc(D.golfLists.pool)}</span></div>
         </div>
-        <div class="stk ${st.done ? "done" : ""}" role="group" aria-label="Your order, most at the top">${rows}</div>
+        <div class="stk ${st.done ? "done" : ""}${hasPics() ? " pic" : ""}" role="group" aria-label="Your order, most at the top">${rows}</div>
         ${st.done ? "" : `<div class="stk-go"><p class="hole-note">Drag the players into order, or tap two to swap them.${st.tries.length ? " Green ones are locked in." : ""}</p><button class="primary" type="button" id="stk-check">Check order</button></div>`}
       </section></div>
       <aside class="side">
@@ -2233,7 +2303,7 @@ function openHelp() {
       <li>Every day there are six new puzzles for each sport: ${ICON.route} Journey, ${ICON.grid} Quads, ${ICON.bars} Digits, ${ICON.updown} Flip, ${ICON.pin} Pinpoint and ${ICON.stack} Stack.</li>
       <li>Switch sports with the tabs at the top. Each sport and game keeps its own streak.</li>
       <li>Hop between games with the bar at the bottom (on a computer, the list beside the game), or swipe left and right on a phone. The moon button switches to dark mode.</li>
-      <li>After a game, copy your result or share it as an image, and paste a friend's result into <b>Compare</b> to see how you stack up. Finish all six games in a day to build an all-four streak.</li>
+      <li>After a game, copy your result or share it as an image, and paste a friend's result into <b>Compare</b> to see how you stack up. Finish all six games in a day to build a streak.</li>
       <li>Most puzzles use players from the 2010s and 2020s; about one day in seven brings in older players.</li>
       <li>Each game has one practice round for warming up: a medium puzzle, separate from the daily ones. You can redo it as often as you like, and it doesn't touch your stats.</li>
       <li>New puzzles arrive at midnight, your time.</li></ul></div>`;
@@ -2333,7 +2403,7 @@ function openCredits() {
     <li>Shootaround is a fan-made project. It is not affiliated with or endorsed by the NBA, NFL, NHL, MLB, MLS, any soccer league or club, or any player. No team logos are used.</li>
   </ul></div>`);
 }
-const BUILD = "20261215-004910";                                       // stamped by build/bump.py; version.json holds the live one
+const BUILD = "20261217-203347";                                       // stamped by build/bump.py; version.json holds the live one
 let current = "home", routedSport = null, homeStagger = false;
 let viewSeq = 0;                                          // bumps each time a page is opened, so open-animations run once
 let loadToken = 0;
@@ -2372,11 +2442,7 @@ function loadSport(k, era = ERA) {
       if (c && c.start === chunkOf(d, day.index) * d.chunk) addChunk(d, c);
       await ensureDay(d, day.index);
       return CACHE[key] = finish(d);
-    }).catch(() => Promise.all([                          // older copy without the split files: whole files
-      fetch(`${key}.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
-      fetch(`hl-${key}.json`).then(r => r.ok ? r.json() : null).catch(() => null)
-    ]).then(([d, h]) => { d.hl = h ? h.days : []; d.hlPractice = h && h.practice; return CACHE[key] = finish(d); }))
-      .finally(() => { delete LOADING[key]; });
+    }).finally(() => { delete LOADING[key]; });
   }
   return LOADING[key];
 }

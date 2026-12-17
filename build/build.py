@@ -1,7 +1,7 @@
 import os as _os
 HERE = _os.path.dirname(_os.path.abspath(__file__))
 RAW = _os.environ.get("SHOOTAROUND_RAW", _os.path.join(HERE, "..", "raw-data"))
-OUT = _os.path.join(HERE, "..")
+OUT = _os.path.join(HERE, "sets")   # full puzzle files; the site loads the split copies in ../data
 ERA = _os.environ.get("SHOOTAROUND_ERA", "all")   # "modern": only players whose careers centre on 2010 or later (career midpoint >= 2010) -> nba-modern.json
 MODERN_FROM = 2010
 FILE = "nba.json" if ERA == "all" else f"nba-{ERA}.json"

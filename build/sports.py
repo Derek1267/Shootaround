@@ -1,7 +1,7 @@
 import os as _os
 HERE = _os.path.dirname(_os.path.abspath(__file__))
 RAW = _os.environ.get("SHOOTAROUND_RAW", _os.path.join(HERE, "..", "raw-data"))
-OUT = _os.path.join(HERE, "..")
+OUT = _os.path.join(HERE, "sets")   # full puzzle files; the site loads the split copies in ../data
 """Adapters: turn each league's raw data into one player format shared by the puzzle builders.
 
 Player dict:
@@ -81,15 +81,27 @@ def load_nfl():
     # rosters -> paths (rows inside a season ordered by the last week with that team)
     seasons = collections.defaultdict(dict)
     bio = {}
+    jers = collections.defaultdict(lambda: collections.defaultdict(set))   # gsis -> season -> jersey numbers ("?" = not recorded)
     for y in range(1980, 2026):
         for r in rows(f"{D}/roster_{y}.csv"):
             g = r["gsis_id"]
             if g not in picks: continue
+            j = (r.get("jersey_number") or "").strip()
+            # older rosters store an unknown number as 0 or blank; No. 0 only became legal in 2023
+            jers[g][y].add(j if j not in ("", "NA") and (j != "0" or y >= 2023) else "?")
             wk = num(r.get("week"))
             if wk is None: wk = -1
             seasons[g].setdefault(y, {})
             seasons[g][y][r["team"]] = max(wk, seasons[g][y].get(r["team"], 0))
             bio[g] = r
+    # week-by-week rosters (2002 on) catch numbers worn for part of a season
+    for y in range(2002, 2026):
+        f = f"{D}/roster_weekly_{y}.csv"
+        if not _os.path.exists(f): continue
+        for r in rows(f):
+            g = r["gsis_id"]; j = (r.get("jersey_number") or "").strip()
+            if g in picks and j not in ("", "NA") and (j != "0" or y >= 2023): jers[g][y].add(j)
+    weekly = all(_os.path.exists(f"{D}/roster_weekly_{y}.csv") for y in range(2002, 2026))
     out = {}
     for g, pk in picks.items():
         if g not in seasons: continue
@@ -118,6 +130,8 @@ def load_nfl():
             "ht": int(ht) if ht else None, "wt": int(wt) if wt else None, "birth": {}, "hand": {},
             "honors": {"probowl": int(num(pk["probowls"]) or 0), "allpro": int(num(pk["allpro"]) or 0)},
             "awards": [], "rings": rings, "hof": pk["hof"] == "TRUE", "tot": tot,
+            "jersey": {y: sorted(v - {"?"} if len(v) > 1 else v) for y, v in jers[g].items()},
+            "jersey_exact": weekly and yrs[0] >= 2002,     # every week on record
         }
         p["stats"] = nfl_stats(p)
         p["fame"] = (p["honors"]["probowl"] * 4 + p["honors"]["allpro"] * 5 + tot["car_av"] / 8 + p["hof"] * 8 + rings * 1.5
@@ -221,6 +235,8 @@ def load_nhl():
                       "shg": int(tot["shGoals"]), "gwg": int(tot["gameWinningGoals"]), "ppgame": round(tot["points"] / gp, 2)}
         p["fame"] = tot["points"] / 60 + tot["goals"] / 60 + tot["gamesPlayed"] / 150 + p["hof"] * 8 + rings * 1.5 + (3 if p["draft"] and p["draft"]["pick"] <= 3 else 0)
         out[pid] = p
+    from common import attach_jerseys
+    attach_jerseys(out, "nhl")
     return out
 
 # =====================================================================
@@ -313,4 +329,26 @@ def load_mlb():
         p["fame"] = (allstar[pid] * 4 + (aw["mvp"] + aw["cy"]) * 6 + aw["roy"] * 3 + aw["gg"] * .7 + aw["ss"] * .7 + p["hof"] * 8 + rings * 1.2
                      + b["H"] / 250 + b["HR"] / 50 + pt["W"] / 15 + pt["SO"] / 250 + pt["SV"] / 40 + len(yrs) / 5)
         out[pid] = p
+    mlb_jerseys(out, people)
     return out
+
+def mlb_jerseys(out, people):
+    """MLB Stats API ids -> Lahman ids, by name and birthday (name and debut year when the birthday is missing)."""
+    import json, os, unicodedata
+    from common import attach_jerseys
+    f = os.path.join(DATA, "jerseys", "mlb.json")
+    if not os.path.exists(f): return
+    meta = json.load(open(f)).get("_people", {})
+    norm = lambda n: "".join(ch for ch in unicodedata.normalize("NFKD", n) if not unicodedata.combining(ch)).lower().replace(".", "").replace(" jr", "").replace(" ii", "").replace(" iii", "").strip()
+    by = collections.defaultdict(list)
+    for mid, m in meta.items():
+        if isinstance(m, dict): by[(norm(m["n"]), m.get("b"))].append(mid)
+    link = {}
+    for pid in out:
+        pe = people[pid]
+        try: b = f'{int(float(pe["birthYear"])):04d}-{int(float(pe["birthMonth"])):02d}-{int(float(pe["birthDay"])):02d}'
+        except (ValueError, TypeError): continue
+        for nm in (f'{pe["nameFirst"]} {pe["nameLast"]}', f'{pe.get("nameGiven", "").split(" ")[0]} {pe["nameLast"]}'):
+            ids = by.get((norm(nm), b), [])
+            if len(ids) == 1: link[pid] = ids[0]; break
+    attach_jerseys({k: v for k, v in out.items() if k in link}, "mlb", key=lambda pid: link[pid])
