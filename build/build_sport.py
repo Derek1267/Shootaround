@@ -10,7 +10,7 @@ SUFFIX = "" if ERA == "all" else "-" + ERA
 import json, random, datetime, collections, sys
 def sport_of(cfg): return next(k for k, v in CFG.items() if v is cfg)
 RETIRED = json.load(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "retired.json"), encoding="utf-8"))
-import sports, knecht, soccer
+import sports, knecht, soccer, wordplay
 
 EPOCH = datetime.date(2026, 11, 22)
 DAYS = 365
@@ -170,22 +170,25 @@ HINT = {"team": "A franchise they all played for", "college": "Where they played
         "award": "End-of-season hardware", "trophy": "Trophy case", "milestone": "A big career number", "height": "Measure them",
         "loyal": "Never changed jerseys", "name": "Look at the names, not the players", "birth": "Where they were born",
         "pos": "What they did on the field", "hand": "Which side", "league": "Where they played", "nation": "Their passport",
-        "hof": "Enshrined", "travel": "Packed a lot of suitcases", "long": "They lasted", "jersey": "Look at the back of the jersey"}
+        "hof": "Enshrined", "travel": "Packed a lot of suitcases", "long": "They lasted", "jersey": "Look at the back of the jersey",
+        "wordplay": "Look at the names, not the players"}
 WEIGHT = {"team": 0.0, "pos": 0.4, "birth": 0.9, "award": 1.0, "trophy": 1.2, "college": 1.5, "draft": 1.6, "height": 2.0,
-          "milestone": 2.2, "loyal": 2.0, "hand": 2.4, "name": 3.2, "league": 1.0, "nation": 0.9, "hof": 1.1, "travel": 2.3, "long": 2.0, "jersey": 2.1}
-TYPE_W = {"team": 1.6, "college": 0.9, "birth": 1.3, "award": 1.3, "name": 1.1, "draft": 0.8, "milestone": 1.3,
+          "milestone": 2.2, "loyal": 2.0, "hand": 2.4, "name": 3.2, "league": 1.0, "nation": 0.9, "hof": 1.1, "travel": 2.3, "long": 2.0, "jersey": 2.1, "wordplay": 3.0}
+TYPE_W = {"team": 1.6, "college": 0.9, "birth": 1.3, "award": 1.3, "name": 0.45, "draft": 0.8, "milestone": 1.3,
           "trophy": 1.2, "height": 0.8, "loyal": 0.6, "pos": 1.2, "hand": 0.8, "league": 1.4, "nation": 1.5,
-          "hof": 1.0, "travel": 1.1, "long": 0.9, "jersey": 1.5}
-STATIC = {"college", "draft", "height", "name", "birth", "pos", "hand", "team", "award", "nation", "league", "hof", "jersey"}
+          "hof": 1.0, "travel": 1.1, "long": 0.9, "jersey": 1.5, "wordplay": 1.3}
+STATIC = {"college", "draft", "height", "name", "wordplay", "birth", "pos", "hand", "team", "award", "nation", "league", "hof", "jersey"}
 
 
 def catalog(sport, cfg, P, era_ids, retired):
     cats = []
-    def add(cid, typ, label, members, pick=None, known=None):
+    def add(cid, typ, label, members, pick=None, known=None, near=None, hint=None):
         m = set(members) & era_ids
         if len(m) >= 6:
-            cats.append({"id": cid, "type": typ, "label": label, "hint": HINT[typ], "m": m})
+            cats.append({"id": cid, "type": typ, "label": label, "hint": hint or HINT[typ], "m": m})
             if pick is not None: cats[-1].update(pick=set(pick) & era_ids, known=set(known) & era_ids, min=4, cool=45)   # one number at most every 45 days
+            if near is not None: cats[-1].update(near=(set(near) | m) & era_ids, cool=knecht.WORD_COOL)
+            if typ == "name": cats[-1]["cool"] = knecht.NAME_COOL
     E = {pid: P[pid] for pid in era_ids}
     if sport == "soccer":
         teams = collections.defaultdict(set); nat = collections.defaultdict(set); lg = collections.defaultdict(set)
@@ -205,6 +208,7 @@ def catalog(sport, cfg, P, era_ids, retired):
             if l in comp_name: add("lg:" + l, "league", f"Played in {comp_name[l]}", m)
         for n, m in first.items(): add("first:" + n, "name", f"First name {n}", m)
         for n, m in last.items(): add("last:" + n, "name", f"Last name {n}", m)
+        wordplay.cats_for({pid: E[pid]["name"] for pid in E}, add)
         posg = {"Goalkeepers": ("Goalkeeper",)}          # only clear-cut positions: wingers, forwards and midfielders move around too much to be fair
         for lab, ps in posg.items(): add("pos:" + lab, "pos", lab, [pid for pid, p in E.items() if p["pos"] in ps])
         add("foot:l", "hand", "Left-footed", [pid for pid, p in E.items() if p["hand"].get("foot") == "left"])
@@ -227,6 +231,7 @@ def catalog(sport, cfg, P, era_ids, retired):
         if len(parts) >= 2: first[parts[0]].add(pid); last[parts[-1]].add(pid)
     for n, m in first.items(): add("first:" + n, "name", f"First name {n}", m)
     for n, m in last.items(): add("last:" + n, "name", f"Last name {n}", m)
+    wordplay.cats_for({pid: E[pid]["name"] for pid in E}, add)
     add("loyal", "loyal", "10+ seasons, all with one team", [pid for pid in retired if len(E[pid]["path"]) == 1 and E[pid]["seasons"] >= 10])
     add("rings2", "trophy", f"Won 2 or more {cfg['cups']}", [pid for pid in retired if E[pid]["rings"] >= 2])
     T = lambda p, *ks: sum((p["stats"] or {}).get(k) or 0 for k in ks)

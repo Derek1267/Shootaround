@@ -50,9 +50,10 @@ for d, puz in enumerate(D["knecht"] + ([D["practice"]["knecht"]] if "practice" i
     if count_solutions(pids, chosen) != 1: errs.append(f"k4 day {d}: not unique")
     fs = set(pids)
     if any(len(c["m"] & fs) != 4 for c in chosen): errs.append(f"k4 day {d}: a link fits more than its four")
+    if any(len(c.get("near", c["m"]) & fs) != 4 for c in chosen): errs.append(f"k4 day {d}: someone else could be argued into a word-play link")
     if any("known" in c and not fs <= c["known"] for c in chosen): errs.append(f"k4 day {d}: jersey link with a player whose numbers aren't all on record")
     # jersey links arrived on day 29: earlier (played) grids were made without them
-    if any(len(c["m"] & fs) >= 4 for c in cats.values() if c not in chosen and (d >= 28 or c["type"] != "jersey")): errs.append(f"k4 day {d}: another link fits four")
+    if any(len(c["m"] & fs) >= 4 for c in cats.values() if c not in chosen and (d >= 28 or c["type"] != "jersey") and (d >= 30 or c["type"] != "wordplay")): errs.append(f"k4 day {d}: another link fits four")
 
 for d, j in enumerate(D["journeyman"] + ([D["practice"]["journeyman"]] if "practice" in D else [])):   # practice puzzle checked too
     p = P[pid_of(j["n"])]

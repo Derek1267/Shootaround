@@ -169,5 +169,12 @@ Pictures are linked straight from ESPN's image server; the repo stores none.
   - `python3 espn_ids.py` writes them into the sets, then `python3 split.py`.
   - Run `espn_ids.py` again after any rebuild of a `-mix` set, or the ids are lost.
 - Team logos: `https://a.espncdn.com/i/teamlogos/<sport>/500/<abbr>.png` (and `500-dark` in dark mode). The `LOGOS` map in `index.html` covers today's franchises; old names go through `RENAMES`.
-- Where they show: team logos on Journey stops and solved Quads team groups; headshots in Journey and Digits guess rows, on Flip cards, in Stack rows and next to the answer in the result card. Answers are never shown before the puzzle is over.
+- Where they show: team logos on Journey stops (not on Quads groups: Derek found it looked odd); headshots in Journey and Digits guess rows, on Flip cards, in Stack rows and next to the answer in the result card. Answers are never shown before the puzzle is over.
 - No picture (older players, Soccer, a 404): initials or the team colour dot show in the same fixed-size box, so nothing moves.
+
+## Word-play Quads links (Dec 19, 2026)
+
+Derek saw "First name Jalen" too often and asked for more creative name links. `build/wordplay.py` adds: Food in their name, An animal in their name, Last name is a colour, First and last name start with the same letter, Only one vowel in the whole name, Double letters in both names, Full name has 9 letters or fewer.
+- Each link has a `near` set (a food or animal word hidden in a longer name, sound-alikes like Coffey, names with a Y for the one-vowel link, suffixes and 10-letter names for the short one). The generator and checkers keep near players off any board that uses the link.
+- Word play and "First/Last name X" count as one kind (at most one per grid). First/last name links are rarer (weight 0.45) and each one waits 60 days before coming back.
+- Quads days from Dec 22 (day 31) on were rebuilt (`requads.py <sport> 30` for both eras, `requads_mix.py <old sets> 30 nba nfl nhl mlb`, `requads_spares.py <sport> 30`). The replaced grids are kept in `build/reserve/quads-before-2026-12-19.json`. Soccer wasn't rebuilt (its raw data host isn't reachable from the build machine).

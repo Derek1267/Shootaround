@@ -45,9 +45,10 @@ for sport in sys.argv[1:]:
         if knecht.count_solutions(ids, chosen) != 1: errs.append(f"k4 {d}: not unique")
         fs = set(ids)
         if any(len(c["m"] & fs) != 4 for c in chosen): errs.append(f"k4 {d}: a link fits more than its four")
+        if any(len(c.get("near", c["m"]) & fs) != 4 for c in chosen): errs.append(f"k4 {d}: someone else could be argued into a word-play link")
         if any("known" in c and not fs <= c["known"] for c in chosen): errs.append(f"k4 {d}: jersey link with a player whose numbers aren't all on record")
         # jersey links arrived on day 29: earlier (played) grids were made without them
-        if any(len(c["m"] & fs) >= 4 for c in cats.values() if c not in chosen and (d >= 28 or c["type"] != "jersey")): errs.append(f"k4 {d}: another link fits four")
+        if any(len(c["m"] & fs) >= 4 for c in cats.values() if c not in chosen and (d >= 28 or c["type"] != "jersey") and (d >= 30 or c["type"] != "wordplay")): errs.append(f"k4 {d}: another link fits four")
     names = {p["n"] for p in D["players"]}
     for d, j in enumerate(D["journeyman"] + ([D["practice"]["journeyman"]] if "practice" in D else [])):   # practice puzzle checked too
         p = P[max(byname[j["n"]], key=lambda i: P[i]["fame"])]

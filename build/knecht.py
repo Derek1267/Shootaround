@@ -1,17 +1,21 @@
 """Knecht 4 puzzle generator with a uniqueness solver."""
 import random, collections
 from common import per_game, nickname
+import wordplay
 
-STATIC = {"college", "draft", "height", "name", "team", "award", "pos", "hof", "jersey"}  # facts that can't change for active players
+STATIC = {"college", "draft", "height", "name", "wordplay", "team", "award", "pos", "hof", "jersey"}  # facts that can't change for active players
 WEIGHT = {"team": 0.0, "award": 1.0, "trophy": 1.2, "college": 1.5, "draft": 1.6, "height": 2.0,
-          "milestone": 2.2, "loyal": 2.0, "name": 3.2, "pos": 0.4, "hof": 1.1, "travel": 2.3, "long": 2.0, "jersey": 2.1}
+          "milestone": 2.2, "loyal": 2.0, "name": 3.2, "pos": 0.4, "hof": 1.1, "travel": 2.3, "long": 2.0, "jersey": 2.1, "wordplay": 3.0}
 HINT = {"team": "A franchise they all played for", "college": "Where they played before the NBA",
         "draft": "Draft night", "award": "End-of-season hardware", "trophy": "Trophy case",
         "milestone": "A big career number", "height": "Measure them", "loyal": "Never changed jerseys",
         "name": "Look at the names, not the players", "pos": "Where they lined up", "hof": "Springfield, Massachusetts",
-        "travel": "Packed a lot of suitcases", "long": "They lasted", "jersey": "Look at the back of the jersey"}
+        "travel": "Packed a lot of suitcases", "long": "They lasted", "jersey": "Look at the back of the jersey",
+        "wordplay": "Look at the names, not the players"}
 # Grid variety: at most one group of each type, and college and draft count as one kind ("where they came from")
-KIND = {"college": "origin", "draft": "origin"}
+KIND = {"college": "origin", "draft": "origin", "wordplay": "name"}   # word play and "First name X" count as one kind
+NAME_COOL = 60          # one "First name Jalen" at most every 60 days (Derek: they came up too often)
+WORD_COOL = 14
 
 JERSEY_HINT = "Look at the back of the jersey"
 JERSEY_TOP = 250        # only the best-known players can be a jersey-number answer
@@ -48,9 +52,11 @@ def jersey_cats(E, add, fame, exact=False):
 
 def build_catalog(P, fame=None):
     cats = []
-    def add(cid, typ, label, members, pick=None, known=None):
-        cats.append({"id": cid, "type": typ, "label": label, "hint": HINT[typ], "m": set(members)})
+    def add(cid, typ, label, members, pick=None, known=None, near=None, hint=None):
+        cats.append({"id": cid, "type": typ, "label": label, "hint": hint or HINT[typ], "m": set(members)})
         if pick is not None: cats[-1].update(pick=set(pick), known=set(known), min=4, cool=45)
+        if near is not None: cats[-1].update(near=set(near) | set(members), cool=WORD_COOL)
+        if typ == "name": cats[-1]["cool"] = NAME_COOL
     era = {pid: p for pid, p in P.items() if p["from"] >= 1980}
     retired = {pid for pid, p in era.items() if p["to"] <= 2025}
 
@@ -107,6 +113,7 @@ def build_catalog(P, fame=None):
         add("first:" + n, "name", f"First name {n}", m)
     for n, m in last.items():
         add("last:" + n, "name", f"Last name {n}", m)
+    wordplay.cats_for({pid: p["name"] for pid, p in era.items()}, add)
     if fame: jersey_cats(era, add, fame, exact=True)
     return cats
 
@@ -157,8 +164,8 @@ def generate(P, fame, day_levels, days, cats=None, era=None, active_to=2026, sta
             pool -= active
         return [pid for pid in pool if use_p[pid] < cap[0]]
 
-    TYPE_W = type_w or {"team": 1.6, "college": 0.9, "draft": 0.8, "award": 1.5, "name": 1.1, "milestone": 1.3,
-              "trophy": 1.3, "height": 0.9, "loyal": 0.6, "pos": 0.9, "hof": 1.0, "travel": 1.1, "long": 0.9, "jersey": 1.5}
+    TYPE_W = type_w or {"team": 1.6, "college": 0.9, "draft": 0.8, "award": 1.5, "name": 0.45, "milestone": 1.3,
+              "trophy": 1.3, "height": 0.9, "loyal": 0.6, "pos": 0.9, "hof": 1.0, "travel": 1.1, "long": 0.9, "jersey": 1.5, "wordplay": 1.2}
     for d in range(days):
         lvl = day_levels[d]; U = universe[lvl]
         def make_usable(cool):
@@ -203,7 +210,7 @@ def generate(P, fame, day_levels, days, cats=None, era=None, active_to=2026, sta
             need = [c2["known"] for c2 in pick if "known" in c2]          # a jersey link: everyone on the board needs their numbers on record
             for c in pick:
                 # only players who fit this link and none of the other three, so every link fits exactly its own four
-                el = [pid for pid in eligible(c, U) if pid not in taken and not any(pid in c2["m"] for c2 in pick if c2 is not c)
+                el = [pid for pid in eligible(c, U) if pid not in taken and not any(pid in c2.get("near", c2["m"]) for c2 in pick if c2 is not c)
                       and all(pid in kn for kn in need)]
                 w = {pid: 1.0 / (1 + use_p[pid] * 1.5) * (1.0 / (1 + rank[pid] / 150)) for pid in el}
                 grp = []
@@ -227,6 +234,8 @@ def generate(P, fame, day_levels, days, cats=None, era=None, active_to=2026, sta
             # strict: every group's link fits exactly its four players and nobody else on the board (no decoys),
             # and no other link covers four or more of the sixteen (no look-alike fifth group)
             if any(len(c["m"] & fs) != 4 for c in pick): why["strict"] += 1; continue
+            # word play: nobody else on the board who could be argued in (Lambert for "animal", a Y for "one vowel")
+            if any(len(c.get("near", c["m"]) & fs) != 4 for c in pick): why["near"] += 1; continue
             # a jersey-number link needs every number every player on the board wore, so nobody else could have worn it
             if any("known" in c and not fs <= c["known"] for c in pick): why["known"] += 1; continue
             if any(len(c["m"] & fs) >= 4 for c in cats if c not in pick): why["fifth"] += 1; continue
