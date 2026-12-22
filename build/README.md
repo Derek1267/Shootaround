@@ -178,3 +178,8 @@ Derek saw "First name Jalen" too often and asked for more creative name links. `
 - Each link has a `near` set (a food or animal word hidden in a longer name, sound-alikes like Coffey, names with a Y for the one-vowel link, suffixes and 10-letter names for the short one). The generator and checkers keep near players off any board that uses the link.
 - Word play and "First/Last name X" count as one kind (at most one per grid). First/last name links are rarer (weight 0.45) and each one waits 60 days before coming back.
 - Quads days from Dec 22 (day 31) on were rebuilt (`requads.py <sport> 30` for both eras, `requads_mix.py <old sets> 30 nba nfl nhl mlb`, `requads_spares.py <sport> 30`). The replaced grids are kept in `build/reserve/quads-before-2026-12-19.json`. Soccer wasn't rebuilt (its raw data host isn't reachable from the build machine).
+
+## Soccer countries, logos and more names (Dec 2026)
+- `soccer_countries.py`: fills the country of every soccer club (Vancouver and Toronto are Canada, Welsh clubs are Wales). Run it after any soccer rebuild.
+- `get_espn_soccer.py teams` then `get_espn_soccer.py cores` downloads ESPN's club list to raw-data/espn; `espn_soccer.py` matches clubs and writes `logos` into sets/soccer.json. Re-run it after any soccer rebuild. ESPN has almost no soccer player photos, so soccer shows club logos only.
+- `more_players.py`: writes sets/<sport>-mix.more.json, extra players people can type as guesses (never answers). split.py copies them to data/, and the page loads them after the puzzle.

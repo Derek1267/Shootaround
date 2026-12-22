@@ -741,6 +741,40 @@ header.top #meta { grid-area: meta; display: flex; align-items: center; justify-
 .log.jr .row { min-height: 54px; }
 .log.jr .row .why { grid-column: auto; text-align: right; line-height: 16px; max-width: 100%; }
 @media (max-width: 420px) { .log.jr .row { grid-template-columns: 18px minmax(0, max-content) minmax(0, 1fr); gap: 8px; } .log.jr .who.pic { gap: 8px; } }
+
+/* desktop: today's deck and its board fit one screen; cards shrink with the window height (Derek, Dec 21) */
+@media (min-width: 960px) {
+  .deck { grid-auto-rows: clamp(196px, calc((100vh - 236px) / 2), 300px); }
+  .deck-layout { align-items: start; }
+  .deck > .gcard { height: 100%; min-height: 0; }
+}
+@media (min-width: 960px) and (max-height: 860px) {
+  .homepage { gap: 12px; }
+  .home-head h1 { font-size: 36px; }
+  .gcard p { display: none; }
+  .gcard h2 { font-size: 40px; }
+  .gc-cta { height: 40px; }
+  .panel.today { padding: 14px; }
+  .panel .glist { margin-top: 10px; padding-top: 8px; gap: 2px; }
+  .panel .glist .grow { height: 42px; }
+  .panel .glist .grow .ring { width: 30px; height: 30px; }
+  .panel .glist .grow b { font-size: 18px; }
+  .panel .glist .grow small { font-size: 12px; margin-top: 2px; }
+  .panel.today .week-wrap { margin-top: 10px; padding-top: 10px; }
+  .panel.today .week { margin-top: 6px; }
+  .panel.today .week i { width: 24px; height: 24px; }
+}
+
+/* desktop: the whole Journey route fits the window; stops get shorter as routes get longer (Derek, Dec 21) */
+@media (min-width: 960px) {
+  .route { --h: clamp(36px, calc((100vh - 270px) / var(--n, 6)), 66px); }
+  .stop { height: var(--h); padding-top: 0; padding-bottom: 0; align-content: center; row-gap: 1px; }
+  .stop-team { font-size: min(28px, calc(var(--h) * .44)); }
+  .stop-sub { font-size: min(13px, calc(var(--h) * .3)); line-height: 1.15; }
+  .stop.pic { grid-template-columns: 22px min(38px, calc(var(--h) * .62)) 1fr; }
+  .stop.pic .logo-m { width: min(38px, calc(var(--h) * .62)); height: min(38px, calc(var(--h) * .62)); }
+  .route::before { top: calc(var(--h) / 2); bottom: calc(var(--h) / 2); }
+}
 </style>
 </head>
 <body>
@@ -830,9 +864,11 @@ function face(name, size) {
 }
 // two-line name for guess rows: first name small on top, last name bold below (same shape for every row)
 function nameTwo(n) { const m = stkName(n); return `<span class="wt two"><small>${esc(m.first)}</small><b>${esc(m.last)}</b></span>`; }
-function logo(team, size, onLight) {   // onLight: always on a light background
-  if (!hasPics()) return "";
-  const ab = (LOGOS[SPORT] || {})[team], col = (D.colors || TEAM_COLORS)[team] || "var(--muted)";
+// soccer: ESPN club ids by "Club|Country" (D.logos, matched in build/espn_soccer.py); other sports: LOGOS abbreviations
+const hasLogos = () => SPORT !== "soccer" || !!D.logos;
+function logo(team, size, onLight, country) {   // onLight: always on a light background
+  if (!hasLogos()) return "";
+  const ab = SPORT === "soccer" ? D.logos[`${team}|${country || ""}`] : (LOGOS[SPORT] || {})[team], col = (D.colors || TEAM_COLORS)[team] || "var(--muted)";
   return `<span class="logo logo-${size}" aria-hidden="true" style="--c:${col}"><span class="ldot"></span>${ab ? `<img class="lg-l" src="${ESPN_IMG}teamlogos/${SPORT}/500/${ab}.png" alt="" loading="lazy" decoding="async">${onLight ? "" : `<img class="lg-d" src="${ESPN_IMG}teamlogos/${SPORT}/500-dark/${ab}.png" alt="" loading="lazy" decoding="async">`}` : ""}</span>`;
 }
 // a picture ESPN doesn't have (404) is removed, so the initials or dot underneath show instead
@@ -1173,7 +1209,7 @@ function stopsOf(p) {
     const where = now !== s0.t ? (s0.t === "Washington" ? "as Washington" : s0.c ? `${s0.c} (${s0.t === "Hockey Club" ? "Utah Hockey Club" : s0.t})` : asOld(s0.t)) : s0.c;
     const last = out[out.length - 1];
     if (last && last.t === now) { if (last.c !== where) last.c += ` → ${where}`; }
-    else out.push({ t: now, c: where });
+    else out.push({ t: now, c: where, l: s0.l });   // l: a loan spell (soccer), shown as a "Loan" tag
   });
   return out;
 }
@@ -1291,8 +1327,8 @@ const jm = {
     const st = this.st, p = st.puzzle, seen = new Set();
     const route = stopsOf(p).map((s, i) => {
       const back = seen.has(s.t); seen.add(s.t);
-      return `<li class="stop${hasPics() ? " pic" : ""}" style="--i:${i};--c:${(D.colors || TEAM_COLORS)[s.t] || "var(--muted)"}"><span class="dot" aria-hidden="true"></span>
-        <span class="stop-num">${String(i + 1).padStart(2, "0")}</span>${logo(s.t, "m")}<span class="stop-team">${esc(s.t)}${s.l ? '<span class="again">Loan</span>' : back ? '<span class="again">Return</span>' : ""}</span>
+      return `<li class="stop${hasLogos() ? " pic" : ""}" style="--i:${i};--c:${(D.colors || TEAM_COLORS)[s.t] || "var(--muted)"}"><span class="dot" aria-hidden="true"></span>
+        <span class="stop-num">${String(i + 1).padStart(2, "0")}</span>${logo(s.t, "m", false, s.c)}<span class="stop-team">${esc(s.t)}${s.l ? '<span class="again">Loan</span>' : back ? '<span class="again">Return</span>' : ""}</span>
         <span class="stop-sub">${esc(s.c)}</span></li>`;
     }).join("");
     const wrong = st.guesses.filter(g => g !== p.n).length;
@@ -1308,12 +1344,12 @@ const jm = {
       <section class="card">
         <div class="title-row"><span class="tl"><h2 class="game-title" style="color:var(--g-jm)">Journey</h2><button class="qhelp" type="button" data-help aria-label="How to play Journey" title="How to play" style="--gc:var(--g-jm)">${ICON.q}</button></span>${badge(p.lvl, st.mode === "practice")}</div>
         <p class="prompt">Name the ${SPORT === "soccer" ? "soccer" : LG()} player who made these <b>${stopsOf(p).length} stops</b>, in order.${SPORT === "soccer" ? " Loan spells count as stops." : ""}</p>
-        <ol class="route">${route}</ol>
+        <ol class="route" style="--n:${stopsOf(p).length}">${route}</ol>
       </section>
-      ${stopsOf(p).length <= 5 ? clues : ""}</div>
+</div>
       <aside class="side">
         ${st.done ? "" : guessForm()}
-        ${stopsOf(p).length > 5 ? clues : ""}
+        ${clues}
         <ol class="log jr" aria-label="Your guesses">${rows}</ol>
         ${pageFooter(st)}
       </aside></div>`;
@@ -2399,7 +2435,7 @@ function openCredits() {
     <li>Shootaround is a fan-made project. It is not affiliated with or endorsed by the NBA, NFL, NHL, MLB, MLS, any soccer league or club, or any player. No team logos are used.</li>
   </ul></div>`);
 }
-const BUILD = "20261219-175334";                                       // stamped by build/bump.py; version.json holds the live one
+const BUILD = "20261222-052614";                                       // stamped by build/bump.py; version.json holds the live one
 let current = "home", routedSport = null, homeStagger = false;
 let viewSeq = 0;                                          // bumps each time a page is opened, so open-animations run once
 let loadToken = 0;
@@ -2437,7 +2473,14 @@ function loadSport(k, era = ERA) {
       d.journeyman = new Array(d.n); d.statline = new Array(d.n); d.knecht = new Array(d.n); d.hl = new Array(d.n);
       if (c && c.start === chunkOf(d, day.index) * d.chunk) addChunk(d, c);
       await ensureDay(d, day.index);
-      return CACHE[key] = finish(d);
+      CACHE[key] = finish(d);
+      // more names to guess (everyone from the era, not only the puzzle pool): loaded after the puzzles, never blocks them
+      fetch(`${DATA_DIR}${key}.more.json`).then(r => r.ok ? r.json() : null).then(m => {
+        if (!m || !m.players) return;
+        m.players.forEach(p => { if (!d._players.has(p.n)) d._players.set(p.n, p); });
+        if (D === d) NAMES = [...PLAYERS.keys()];
+      }).catch(() => {});
+      return d;
     }).finally(() => { delete LOADING[key]; });
   }
   return LOADING[key];
