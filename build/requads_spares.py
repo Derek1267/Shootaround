@@ -58,10 +58,17 @@ def ok(puz):
     fs = set(pids)
     if any(len(c["m"] & fs) != 4 for c in chosen): return False
     if any("known" in c and not fs <= c["known"] for c in chosen): return False
+    if any(len(c.get("near", c["m"]) & fs) != 4 for c in chosen): return False    # nobody else on the board a fan could argue in
     return not any(len(c["m"] & fs) >= 4 for c in cats.values() if c not in chosen)
 
 X = json.load(open(os.path.join(SETS, f"{sport}-mix.json"))); K = X["knecht"]
 NM, NA = (json.load(open(os.path.join(SETS, f))) for f in (f"{sport}-modern.json", f"{sport}.json"))
+
+import funcats
+def soon_again(i, z, grids, gap=7):
+    """a Dec 22 link back within a week (the two eras' grids were built separately, so they can collide)"""
+    labs = {g["label"] for g in z["groups"] if g["type"] in funcats.HINT}
+    return any(y and abs(i - j) < gap and j != i and labs & {h["label"] for h in y["groups"]} for j, y in enumerate(grids))
 
 def jersey_clash(i, z, grids):
     for g in z["groups"]:
@@ -77,7 +84,7 @@ def jersey_clash(i, z, grids):
 groups = collections.Counter(frozenset(g["p"]) for z in K for g in z["groups"])
 bad = []
 for i in range(KEEP, len(K)):
-    if not ok(K[i]) or any(groups[frozenset(g["p"])] > 1 for g in K[i]["groups"]) or jersey_clash(i, K[i], K[:i]):
+    if not ok(K[i]) or any(groups[frozenset(g["p"])] > 1 for g in K[i]["groups"]) or jersey_clash(i, K[i], K[:i]) or soon_again(i, K[i], K[:i]):
         bad.append(i)
         for g in K[i]["groups"]: groups[frozenset(g["p"])] -= 1
         K[i] = None                                     # free it, so later days are judged against what stays
@@ -90,7 +97,7 @@ def jersey_new(z):                                        # prefer spares that b
     return -sum(1 for g in z["groups"] if g["type"] == "jersey" and g["label"] not in labs)
 for i in bad:
     for z in sorted(spares, key=jersey_new):
-        if z["lvl"] == lvl[i] and not any(groups[frozenset(g["p"])] for g in z["groups"]) and not jersey_clash(i, z, K) and ok(z):
+        if z["lvl"] == lvl[i] and not any(groups[frozenset(g["p"])] for g in z["groups"]) and not jersey_clash(i, z, K) and not soon_again(i, z, K) and ok(z):
             K[i] = z; spares.remove(z)
             for g in z["groups"]: groups[frozenset(g["p"])] += 1
             break

@@ -5,6 +5,8 @@ OUT = _os.path.join(HERE, "sets")   # full puzzle files; the site loads the spli
 """Independent check of nba.json against the raw data."""
 import os as _e
 SUFFIX = "" if _e.environ.get("SHOOTAROUND_ERA", "all") == "all" else "-" + _e.environ["SHOOTAROUND_ERA"]
+import funcats
+NEWLINK = lambda c: c["type"] in funcats.HINT or c["id"] in ("wp:job", "wp:two", "college:hbcu")   # links added Dec 22 (day 33 on)
 import json, collections
 from common import load, per_game, nba_fame
 from knecht import build_catalog, count_solutions
@@ -50,10 +52,11 @@ for d, puz in enumerate(D["knecht"] + ([D["practice"]["knecht"]] if "practice" i
     if count_solutions(pids, chosen) != 1: errs.append(f"k4 day {d}: not unique")
     fs = set(pids)
     if any(len(c["m"] & fs) != 4 for c in chosen): errs.append(f"k4 day {d}: a link fits more than its four")
-    if any(len(c.get("near", c["m"]) & fs) != 4 for c in chosen): errs.append(f"k4 day {d}: someone else could be argued into a word-play link")
+    for c in chosen:
+        if len(c.get("near", c["m"]) & fs) != 4: errs.append(f"k4 day {d}: someone else could be argued into '{c['label']}'")
     if any("known" in c and not fs <= c["known"] for c in chosen): errs.append(f"k4 day {d}: jersey link with a player whose numbers aren't all on record")
     # jersey links arrived on day 29: earlier (played) grids were made without them
-    if any(len(c["m"] & fs) >= 4 for c in cats.values() if c not in chosen and (d >= 28 or c["type"] != "jersey") and (d >= 30 or c["type"] != "wordplay")): errs.append(f"k4 day {d}: another link fits four")
+    if any(len(c["m"] & fs) >= 4 for c in cats.values() if c not in chosen and (d >= 28 or c["type"] != "jersey") and (d >= 30 or c["type"] != "wordplay") and (d >= 32 or not NEWLINK(c))): errs.append(f"k4 day {d}: another link fits four: " + ", ".join(c["label"] for c in cats.values() if c not in chosen and len(c["m"] & fs) >= 4))
 
 for d, j in enumerate(D["journeyman"] + ([D["practice"]["journeyman"]] if "practice" in D else [])):   # practice puzzle checked too
     p = P[pid_of(j["n"])]

@@ -1,7 +1,7 @@
 """Knecht 4 puzzle generator with a uniqueness solver."""
 import random, collections
 from common import per_game, nickname
-import wordplay
+import wordplay, funcats
 
 STATIC = {"college", "draft", "height", "name", "wordplay", "team", "award", "pos", "hof", "jersey"}  # facts that can't change for active players
 WEIGHT = {"team": 0.0, "award": 1.0, "trophy": 1.2, "college": 1.5, "draft": 1.6, "height": 2.0,
@@ -13,7 +13,8 @@ HINT = {"team": "A franchise they all played for", "college": "Where they played
         "travel": "Packed a lot of suitcases", "long": "They lasted", "jersey": "Look at the back of the jersey",
         "wordplay": "Look at the names, not the players"}
 # Grid variety: at most one group of each type, and college and draft count as one kind ("where they came from")
-KIND = {"college": "origin", "draft": "origin", "wordplay": "name"}   # word play and "First name X" count as one kind
+KIND = {"college": "origin", "draft": "origin", "wordplay": "name", **funcats.KIND}   # word play and "First name X" count as one kind
+STATIC |= funcats.STATIC; WEIGHT.update(funcats.WEIGHT); HINT.update(funcats.HINT)
 NAME_COOL = 60          # one "First name Jalen" at most every 60 days (Derek: they came up too often)
 WORD_COOL = 14
 
@@ -55,8 +56,10 @@ def build_catalog(P, fame=None):
     def add(cid, typ, label, members, pick=None, known=None, near=None, hint=None):
         cats.append({"id": cid, "type": typ, "label": label, "hint": hint or HINT[typ], "m": set(members)})
         if pick is not None: cats[-1].update(pick=set(pick), known=set(known), min=4, cool=45)
+        elif known is not None: cats[-1]["known"] = set(known)
         if near is not None: cats[-1].update(near=set(near) | set(members), cool=WORD_COOL)
         if typ == "name": cats[-1]["cool"] = NAME_COOL
+        if typ in funcats.COOL: cats[-1]["cool"] = max(cats[-1].get("cool", 0), funcats.COOL[typ])
     era = {pid: p for pid, p in P.items() if p["from"] >= 1980}
     retired = {pid for pid, p in era.items() if p["to"] <= 2025}
 
@@ -115,6 +118,7 @@ def build_catalog(P, fame=None):
         add("last:" + n, "name", f"Last name {n}", m)
     wordplay.cats_for({pid: p["name"] for pid, p in era.items()}, add)
     if fame: jersey_cats(era, add, fame, exact=True)
+    funcats.nba(add, list(era), P)
     return cats
 
 def count_solutions(players, cats, limit=2):
@@ -165,7 +169,8 @@ def generate(P, fame, day_levels, days, cats=None, era=None, active_to=2026, sta
         return [pid for pid in pool if use_p[pid] < cap[0]]
 
     TYPE_W = type_w or {"team": 1.6, "college": 0.9, "draft": 0.8, "award": 1.5, "name": 0.45, "milestone": 1.3,
-              "trophy": 1.3, "height": 0.9, "loyal": 0.6, "pos": 0.9, "hof": 1.0, "travel": 1.1, "long": 0.9, "jersey": 1.5, "wordplay": 1.2}
+              "trophy": 1.3, "height": 0.9, "loyal": 0.6, "pos": 0.9, "hof": 1.0, "travel": 1.1, "long": 0.9, "jersey": 1.5, "wordplay": 1.2,
+              **funcats.TYPE_W}
     for d in range(days):
         lvl = day_levels[d]; U = universe[lvl]
         def make_usable(cool):
@@ -194,10 +199,15 @@ def generate(P, fame, day_levels, days, cats=None, era=None, active_to=2026, sta
                 if len(U) < len(universe[2]): U = universe[min(lvl + 1, 2)]
                 else: U = set(era); cap[0] = max(cap[0] + 2, 14)
                 usable = make_usable(0); continue
-            for _ in range(12):
-                t = rng.choices(tlist, weights=[TYPE_W[x] for x in tlist])[0]
+            fresh = [x for x in tlist if x in funcats.HINT]
+            for step in range(12):
+                # Derek (Dec 22): grids felt samey, so most attempts open with one of the newer, more creative links
+                if step == 0 and fresh and tries_day < 4000 and rng.random() < 0.85:
+                    t = rng.choices(fresh, weights=[TYPE_W[x] for x in fresh])[0]
+                else:
+                    t = rng.choices(tlist, weights=[TYPE_W[x] for x in tlist])[0]
                 k = KIND.get(t, t)
-                if kinds[k] >= (1 if t == "team" else kind_cap): continue   # never two team links in one grid
+                if kinds[k] >= (1 if k == "team" else kind_cap): continue   # never two team links (or rivalry / won-with links) in one grid
                 opts = [c for c in usable[t] if c not in pick]
                 if not opts: continue
                 low = min(use_c[c["id"]] for c in opts)

@@ -178,6 +178,8 @@ TYPE_W = {"team": 1.6, "college": 0.9, "birth": 1.3, "award": 1.3, "name": 0.45,
           "trophy": 1.2, "height": 0.8, "loyal": 0.6, "pos": 1.2, "hand": 0.8, "league": 1.4, "nation": 1.5,
           "hof": 1.0, "travel": 1.1, "long": 0.9, "jersey": 1.5, "wordplay": 1.3}
 STATIC = {"college", "draft", "height", "name", "wordplay", "birth", "pos", "hand", "team", "award", "nation", "league", "hof", "jersey"}
+import funcats
+STATIC |= funcats.STATIC; WEIGHT.update(funcats.WEIGHT); HINT.update(funcats.HINT); TYPE_W.update(funcats.TYPE_W)
 
 
 def catalog(sport, cfg, P, era_ids, retired):
@@ -187,8 +189,10 @@ def catalog(sport, cfg, P, era_ids, retired):
         if len(m) >= 6:
             cats.append({"id": cid, "type": typ, "label": label, "hint": hint or HINT[typ], "m": m})
             if pick is not None: cats[-1].update(pick=set(pick) & era_ids, known=set(known) & era_ids, min=4, cool=45)   # one number at most every 45 days
+            elif known is not None: cats[-1]["known"] = set(known) & era_ids
             if near is not None: cats[-1].update(near=(set(near) | m) & era_ids, cool=knecht.WORD_COOL)
             if typ == "name": cats[-1]["cool"] = knecht.NAME_COOL
+            if typ in funcats.COOL: cats[-1]["cool"] = max(cats[-1].get("cool", 0), funcats.COOL[typ])
     E = {pid: P[pid] for pid in era_ids}
     if sport == "soccer":
         teams = collections.defaultdict(set); nat = collections.defaultdict(set); lg = collections.defaultdict(set)
@@ -217,6 +221,7 @@ def catalog(sport, cfg, P, era_ids, retired):
         add("caps:100", "trophy", "100+ international caps", [pid for pid, p in E.items() if (p["honors"]["caps"] or 0) >= 100])
         add("ms:gl100", "milestone", "100+ league goals since 2012–13", [pid for pid, p in E.items() if p["tot"]["gl"] >= 100])
         add("ms:ast60", "milestone", "60+ league assists since 2012–13", [pid for pid, p in E.items() if p["tot"]["ast"] >= 60])
+        funcats.soccer(add, E, P)
         # soccer pools are dominated by a few leagues and countries; very big groups would make every grid
         # have an accidental fifth group, so leave them out
         return [c for c in cats if len(c["m"]) <= 0.12 * len(era_ids)]
@@ -241,6 +246,7 @@ def catalog(sport, cfg, P, era_ids, retired):
     add(f"travel:{nt}", "travel", f"Played for {nt} or more teams", [pid for pid, p in E.items() if len({s["t"] for s in p["path"]}) >= nt])
     nl = {"nfl": 15, "nhl": 18, "mlb": 19}[sport]
     add(f"long:{nl}", "long", f"{nl} or more seasons", [pid for pid in retired if E[pid]["seasons"] >= nl])
+    getattr(funcats, sport)(add, E, P)
     if sport == "nfl":      # NHL and MLB rosters record one number per team and season, too coarse to be sure (see knecht.jersey_cats)
         knecht.jersey_cats(E, add, lambda p: p["fame"])
     if sport == "nfl":
@@ -251,7 +257,7 @@ def catalog(sport, cfg, P, era_ids, retired):
         add("draft:1", "draft", "No. 1 overall picks", [pid for pid, p in E.items() if p["draft"]["pick"] == 1])
         add("draft:2", "draft", "No. 2 overall picks", [pid for pid, p in E.items() if p["draft"]["pick"] == 2])
         add("draft:late", "draft", "Drafted in round 5 or later", [pid for pid, p in E.items() if p["draft"]["round"] >= 5])
-        add("pos:qb", "pos", "Quarterbacks", [pid for pid, p in E.items() if p["pos"] == "Quarterback"])
+        # no "Quarterbacks" link from Dec 24 (Derek wanted more creative groups): it blocked the MVP, Super Bowl QB and 5,000-yard links
         add("pos:te", "pos", "Tight ends", [pid for pid, p in E.items() if p["pos"] == "Tight end"])
         add("pos:rb", "pos", "Running backs", [pid for pid, p in E.items() if p["pos"] == "Running back"])
         add("pos:wr", "pos", "Wide receivers", [pid for pid, p in E.items() if p["pos"] == "Wide receiver"])

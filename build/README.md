@@ -183,3 +183,15 @@ Derek saw "First name Jalen" too often and asked for more creative name links. `
 - `soccer_countries.py`: fills the country of every soccer club (Vancouver and Toronto are Canada, Welsh clubs are Wales). Run it after any soccer rebuild.
 - `get_espn_soccer.py teams` then `get_espn_soccer.py cores` downloads ESPN's club list to raw-data/espn; `espn_soccer.py` matches clubs and writes `logos` into sets/soccer.json. Re-run it after any soccer rebuild. ESPN has almost no soccer player photos, so soccer shows club logos only.
 - `more_players.py`: writes sets/<sport>-mix.more.json, extra players people can type as guesses (never answers). split.py copies them to data/, and the page loads them after the puzzle.
+
+## More creative Quads links (Dec 22, 2026)
+`funcats.py` adds links on top of the old catalog (teams, colleges, awards, milestones, word play), in every sport:
+- **Computed from season data:** league leaders (scoring, rebounds, assists, steals, blocks; NHL goals and Art Ross; MLB home run and batting titles), huge single seasons (30 ppg, 10 apg, 15 rpg, 300 threes, 50-40-90; 50 goals, 100 points; 50 homers, 40-40, 200 hits, 20 wins, 300 strikeouts, 50 saves), titles won alongside a star (Jordan, Kobe, Duncan, LeBron, Curry; Brady, Montana, Mahomes, Peyton; Gretzky, Lemieux, Crosby, Yzerman, Sakic; Jeter, Ortiz, Posey), players who crossed a rivalry (Lakers and Celtics, Yankees and Red Sox, Leafs and Habs, Arsenal and Spurs...), NBA players who never played for the team that drafted them, NFL HBCU alumni.
+- **Hand-made lists of well-known facts:** Finals MVP, dunk and three-point contest winners, later NBA head coaches, signature shoes, straight from high school; NFL MVP, Super Bowl MVP, Super Bowl-winning QBs, Heisman winners, 2,000-yard rushers, 5,000-yard passers; Cup-winning captains; perfect games; Ballon d'Or, World Cup winners, Premier League Golden Boot.
+- **Families:** a brother or dad in the same league.
+- **NBA birthplaces** (Canada, France, former Yugoslavia, Africa, Australia/NZ) from ESPN (`get_espn_birth.py` -> raw-data/espn/nba-birth.json). Only players with a known birthplace can share a board with these links.
+- **Word play:** "Last name is a job", "Last name is also a first name".
+
+Fairness: every hand-made list has a `near` set kept off its boards (interim coaches, semi-signature shoes, anyone sharing a surname with another player for family links, players active in a season the list couldn't check). `FUNCATS_VERBOSE=1` prints list names that don't match a player.
+Quads days from Dec 24 (day 33) on were rebuilt with these (`requads.py <sport> 32` for both eras and soccer, `requads_mix.py <old sets> 32 nba nfl nhl mlb`, `requads_spares.py <sport> 32`). New link types are weighted up and plain team groups down (`funcats.TYPE_W`).
+`more_players.py soccer` now works too (sets/soccer.more.json).

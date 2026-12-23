@@ -34,6 +34,18 @@ COLOUR = {"brown", "green", "white", "black", "gray", "grey", "blue", "gold", "p
 COLOUR_NEAR = {"greene", "browne", "whyte", "golden", "rose", "red", "redd", "scarlett", "amber", "coral", "tan", "orange",
                "violet", "olive", "lavender", "grey", "gray", "blau", "weiss", "schwarz"}
 
+JOB = {"butler", "miller", "carter", "porter", "fisher", "hunter", "turner", "cooper", "baker", "cook", "mason", "taylor", "archer",
+       "shepherd", "gardner", "farmer", "fowler", "barber", "brewer", "walker", "weaver", "painter", "potter", "sawyer", "slater",
+       "tanner", "thatcher", "wright", "chandler", "fletcher", "glover", "marshall", "parker", "sexton", "skinner", "smith", "spooner",
+       "stewart", "tucker", "webb", "webster", "dyer", "bishop", "knight", "king", "judge", "sheriff", "fireman", "banker", "trainor",
+       "driver", "dancer", "singer", "drummer", "page", "steward", "carver", "collier", "cutler", "hooper", "packer", "palmer",
+       "piper", "plummer", "proctor", "ranger", "rider", "roper", "saylor", "sailor", "scribner", "squire", "teller", "trapper",
+       "warden", "wheeler", "jester", "porter"}
+# a plain everyday job today, that a fan would get without a dictionary
+JOB_SURE = {"butler", "miller", "carter", "porter", "fisher", "hunter", "cooper", "baker", "cook", "mason", "archer", "shepherd",
+            "gardner", "farmer", "barber", "brewer", "weaver", "painter", "potter", "tanner", "glover", "judge", "banker", "driver",
+            "dancer", "singer", "drummer", "plummer", "sailor", "teller", "trapper", "warden", "jester"}
+
 def has_word(toks, words, sub_min=4):
     return any(t in words for t in toks)
 
@@ -45,6 +57,11 @@ def cats_for(names, add):
     """names: {pid: full name}. add(cid, type, label, members, near=...)"""
     food, food_n, ani, ani_n, col, col_n = set(), set(), set(), set(), set(), set()
     allit, vowel, vowel_n, dbl, short, short_n = set(), set(), set(), set(), set(), set()
+    job, job_n, two, two_n = set(), set(), set(), set()
+    firsts = {}
+    for n in names.values():
+        w_, t_ = parts(n)
+        if len(w_) >= 2 and t_: firsts[t_[0]] = firsts.get(t_[0], 0) + 1
     for pid, n in names.items():
         words, toks = parts(n)
         if len(words) < 2 or not toks: continue
@@ -54,6 +71,10 @@ def cats_for(names, add):
         if has_word(toks, ANIMAL - ANIMAL_NEAR): ani.add(pid)
         if has_word(toks, ANIMAL | ANIMAL_NEAR) or hidden(toks, ANIMAL): ani_n.add(pid)
         lastw = re.sub(r"[^a-z]", "", plain(words[-1]).lower())
+        if lastw in JOB_SURE: job.add(pid)
+        if lastw in JOB or lastw.rstrip("s") in JOB or hidden([lastw], JOB_SURE): job_n.add(pid)
+        if firsts.get(lastw, 0) >= 4 and lastw not in JOB: two.add(pid)          # James Harden? no: LeBron James, Chris Paul, Paul George
+        if firsts.get(lastw, 0) >= 1 or lastw in JOB: two_n.add(pid)
         if lastw in COLOUR: col.add(pid)
         if lastw in COLOUR | COLOUR_NEAR or hidden([lastw], COLOUR): col_n.add(pid)
         # same first letter for first and last name (Kyle Korver)
@@ -75,4 +96,6 @@ def cats_for(names, add):
     add("wp:allit", "wordplay", "First and last name start with the same letter", allit, near=allit, hint="Say them out loud")
     add("wp:vowel", "wordplay", "Only one vowel in the whole name", vowel, near=vowel_n, hint="Count the A, E, I, O and U")
     add("wp:double", "wordplay", "Double letters in both names", dbl, near=dbl, hint="Look for letters that come in pairs")
+    add("wp:job", "wordplay", "Last name is a job", job, near=job_n | job, hint="What do they do for a living?")
+    add("wp:two", "wordplay", "Last name is also a first name", two, near=two_n | two, hint="Two first names")
     add("wp:short", "wordplay", "Full name has 9 letters or fewer", short, near=short_n, hint="Count the letters")

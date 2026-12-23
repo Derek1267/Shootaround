@@ -291,7 +291,7 @@ button:focus-visible, a:focus-visible, .tile:focus-visible { outline: 3px solid 
 /* Quads */
 .solved { display: flex; flex-direction: column; gap: 8px; }
 .solved:not(:empty) { margin-bottom: 8px; }
-.group { border-radius: 10px; padding: 10px 12px; text-align: center; color: #170f24; min-height: 72px; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+.group { border-radius: 10px; padding: 10px 12px; text-align: center; color: #170f24; min-height: 96px; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
 .group.new { animation: land .5s cubic-bezier(.2,.9,.3,1.3) both; }
 .group b { display: block; font: 700 13px/1.2 var(--body); letter-spacing: .08em; text-transform: uppercase; }
 .group span { font-size: 14px; }
@@ -2435,7 +2435,7 @@ function openCredits() {
     <li>Shootaround is a fan-made project. It is not affiliated with or endorsed by the NBA, NFL, NHL, MLB, MLS, any soccer league or club, or any player. No team logos are used.</li>
   </ul></div>`);
 }
-const BUILD = "20261222-052614";                                       // stamped by build/bump.py; version.json holds the live one
+const BUILD = "20261223-043844";                                       // stamped by build/bump.py; version.json holds the live one
 let current = "home", routedSport = null, homeStagger = false;
 let viewSeq = 0;                                          // bumps each time a page is opened, so open-animations run once
 let loadToken = 0;

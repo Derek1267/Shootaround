@@ -1,23 +1,23 @@
 """More names to guess (Derek, Dec 21 2026: "players can't type in a lot of players").
 
 The puzzles only ever use the main pool, but any real player from the era can be typed as a guess, so a name that
-won't come up in the list really is wrong. Writes sets/<sport>-mix.more.json (split.py copies it to data/) = {"players": [...]}, same entries as the
+won't come up in the list really is wrong. Writes sets/<sport>-mix.more.json (soccer: sets/soccer.more.json) (split.py copies it to data/) = {"players": [...]}, same entries as the
 set's "players" (name, teams, career numbers), for everyone not already in the set. The page loads it beside the core.
 
-    python3 more_players.py nba nfl nhl mlb
-Soccer is left out: its source data can't be downloaded on the build machine.
+    python3 more_players.py nba nfl nhl mlb soccer
 """
 import os, sys, json, collections
 HERE = os.path.dirname(os.path.abspath(__file__)); DATA = os.path.join(HERE, "..", "data"); SETS = os.path.join(HERE, "sets")
 
 def write(sport, out):
-    have = {p["n"] for p in json.load(open(os.path.join(SETS, f"{sport}-mix.json"), encoding="utf-8"))["players"]}
+    key = "soccer" if sport == "soccer" else f"{sport}-mix"       # the set the site loads for this sport
+    have = {p["n"] for p in json.load(open(os.path.join(SETS, f"{key}.json"), encoding="utf-8"))["players"]}
     out = [p for p in out if p["n"] not in have]
-    path = os.path.join(SETS, f"{sport}-mix.more.json")   # split.py copies it to data/
+    path = os.path.join(SETS, f"{key}.more.json")   # split.py copies it to data/
     json.dump({"players": out}, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(f"{sport}: {len(have)} in the set, {len(out)} more to guess, {os.path.getsize(path) // 1024} KB")
 
-for sport in sys.argv[1:] or ["nba", "nfl", "nhl", "mlb"]:
+for sport in sys.argv[1:] or ["nba", "nfl", "nhl", "mlb", "soccer"]:
     if sport == "nba":
         from common import load, per_game, nickname
         P = load()
